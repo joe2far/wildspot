@@ -1,0 +1,42 @@
+{
+  "name": "WildSpot - Wildlife & Nature Discovery Map",
+  "short_name": "WildSpot",
+  "description": "Discover wildlife and nature around you. Explore millions of observations on an interactive map.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-1.png",
+      "sizes": "540x720",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+  ],
+  "categories": ["education", "lifestyle", "navigation"],
+  "shortcuts": [
+    {
+      "name": "Nearby Wildlife",
+      "short_name": "Nearby",
+      "description": "See wildlife near your location",
+      "url": "/?nearby=true",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
