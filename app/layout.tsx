@@ -26,6 +26,7 @@ export const metadata: Metadata = {
   manifest: withBasePath('/manifest.webmanifest'),
   icons: {
     icon: [{ url: withBasePath('/favicon.svg'), type: 'image/svg+xml' }],
+    apple: [{ url: withBasePath('/apple-touch-icon.png'), sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,

@@ -43,7 +43,7 @@ Key modules:
 - `components/attribution/Attribution.tsx`: `LicenseLink`, `PhotoCredit`, `ObservationCredit`, `SiteAttribution`
 - `components/map/Map.tsx` (Leaflet, created once; `view` prop object moves the map) + `components/map/popup.ts` (safe DOM popup builder)
 - `app/page.tsx`: main map (debounced query centre, 600 ms); `app/observation/page.tsx`: detail page at `/observation/?id=`
-- `app/manifest.ts`: basePath-aware web manifest; icon is `public/favicon.svg`
+- `app/manifest.ts`: basePath-aware web manifest; 192/512 PNG icons in `public/icons/` for `any` and full-bleed `maskable` use; `public/apple-touch-icon.png` (180px); browser favicon is `public/favicon.svg`
 - `app/layout.tsx`: `metadataBase` (`SITE_ORIGIN`), canonical + Open Graph URLs (the observation page overrides them to none), and `components/analytics/CloudflareWebAnalytics.tsx` (Cloudflare Web Analytics beacon; renders only when `NEXT_PUBLIC_CF_BEACON_TOKEN` is set at build time; never hardcode a token)
 
 ## Commands

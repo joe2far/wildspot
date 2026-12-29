@@ -203,6 +203,10 @@ Free and cookieless; the manual JS-snippet site for WildSpot was created on 29 D
 
 The map uses the free donated server `https://tile.openstreetmap.org/{z}/{x}/{y}.png`. It is not intended for heavy traffic: capacity is limited, there is no SLA, and OSM may block access without notice ([tile usage policy](https://operations.osmfoundation.org/policies/tiles/)). Keep OSM attribution visible, send normal browser Referer headers, and do not prefetch or bulk-download tiles. Flag it to Joe if usage grows, and propose another tile provider; any paid provider needs his approval.
 
+## Installed app icons
+
+The manifest provides full-bleed maskable 192px and 512px icons in `public/icons/`, rounded `any` icons in the same sizes, and `public/apple-touch-icon.png`. After deploying a changed icon, Chrome on Android may take a while to refresh an installed app's icon; removing and reinstalling the app applies it immediately.
+
 ## Routine checks
 
 - CI green on `main`; `npm audit` clean (re-run monthly and after dependency updates)

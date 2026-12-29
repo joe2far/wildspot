@@ -236,6 +236,24 @@ test.describe('site URLs and metadata', () => {
     const manifest = await response.json();
     expect(manifest.start_url).toBe(`${base}/`);
     expect(manifest.scope).toBe(`${base}/`);
-    expect(manifest.icons[0].src).toBe(`${base}/favicon.svg`);
+    const expected = [
+      ['icon-192.png', '192x192', 'any'],
+      ['icon-512.png', '512x512', 'any'],
+      ['icon-maskable-192.png', '192x192', 'maskable'],
+      ['icon-maskable-512.png', '512x512', 'maskable'],
+    ];
+    expect(manifest.icons).toEqual(
+      expected.map(([file, sizes, purpose]) => ({
+        src: `${base}/icons/${file}`,
+        sizes,
+        type: 'image/png',
+        purpose,
+      }))
+    );
+    for (const icon of manifest.icons) {
+      const res = await page.request.get(new URL(icon.src, response.url()).href);
+      expect(res.ok()).toBe(true);
+      expect(res.headers()['content-type']).toContain('image/png');
+    }
   });
 });
