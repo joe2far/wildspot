@@ -1,9 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { LicenseLink } from '@/components/attribution/Attribution';
 import { useSearch } from '@/hooks/useSearch';
+import { LICENSES } from '@/lib/licenses';
 import { SearchResult } from '@/types';
 
 interface SearchBarProps {
@@ -13,11 +16,11 @@ interface SearchBarProps {
 export function SearchBar({ onSpeciesSelect }: SearchBarProps) {
   const [query, setQuery] = useState('');
   const [showResults, setShowResults] = useState(false);
-  const { results, isSearching, search, clearResults } = useSearch();
+  const { results, isSearching, error, search, clearResults } = useSearch();
 
   const handleInputChange = (value: string) => {
     setQuery(value);
-    if (value.length >= 2) {
+    if (value.trim().length >= 2) {
       search(value);
       setShowResults(true);
     } else {
@@ -42,20 +45,20 @@ export function SearchBar({ onSpeciesSelect }: SearchBarProps) {
   return (
     <div className="relative">
       <div className="relative">
-        <Search
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-          size={18}
-        />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
         <Input
-          type="text"
+          type="search"
+          aria-label="Search species"
           placeholder="Search species (fox, robin, oak...)"
           value={query}
           onChange={(e) => handleInputChange(e.target.value)}
-          className="pl-10 pr-10"
+          className="pl-10 pr-10 bg-white"
         />
         {query && (
           <button
+            type="button"
             onClick={handleClear}
+            aria-label="Clear search"
             className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <X size={18} />
@@ -64,43 +67,55 @@ export function SearchBar({ onSpeciesSelect }: SearchBarProps) {
       </div>
 
       {/* Search Results Dropdown */}
-      {showResults && (results.length > 0 || isSearching) && (
+      {showResults && (results.length > 0 || isSearching || error) && (
         <div className="absolute top-full mt-2 w-full bg-white rounded-lg shadow-lg border z-50 max-h-80 overflow-y-auto">
           {isSearching ? (
-            <div className="p-4 text-center text-muted-foreground">
-              Searching...
+            <div className="p-4 text-center text-muted-foreground">Searching...</div>
+          ) : error ? (
+            <div className="p-4 text-center text-sm text-red-700" role="alert">
+              {error}
             </div>
           ) : (
-            <div className="py-2">
+            <ul className="py-2" data-testid="search-results">
               {results.map((result) => (
-                <button
-                  key={result.taxonId}
-                  onClick={() => handleSelectResult(result)}
-                  className="w-full px-4 py-2 text-left hover:bg-gray-100 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    {result.thumbnailUrl && (
-                      <img
-                        src={result.thumbnailUrl}
-                        alt={result.commonName}
-                        className="w-10 h-10 rounded-lg object-cover"
-                      />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium truncate">
-                        {result.commonName}
-                      </div>
-                      <div className="text-xs text-muted-foreground italic truncate">
-                        {result.scientificName}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {result.observationCount.toLocaleString()} observations
+                <li key={result.taxonId} className="px-4 py-2 hover:bg-gray-50">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectResult(result)}
+                    className="w-full text-left"
+                  >
+                    <div className="flex items-center gap-3">
+                      {result.photo && (
+                        <div className="relative w-10 h-10 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
+                          <Image
+                            src={result.photo.thumbnailUrl}
+                            alt={`${result.commonName} photo`}
+                            fill
+                            sizes="40px"
+                            className={LICENSES[result.photo.license].derivatives ? 'object-cover' : 'object-contain'}
+                            referrerPolicy="no-referrer"
+                          />
+                        </div>
+                      )}
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium truncate">{result.commonName}</div>
+                        <div className="text-xs text-muted-foreground italic truncate">
+                          {result.scientificName}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {result.observationCount.toLocaleString()} observations
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </button>
+                  </button>
+                  {result.photo && (
+                    <p className="mt-1 text-[11px] leading-snug text-muted-foreground" data-testid="photo-credit">
+                      Photo: {result.photo.attribution} · <LicenseLink code={result.photo.license} />
+                    </p>
+                  )}
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
       )}

@@ -26,7 +26,7 @@ export function CategoryFilter({
               ${
                 isSelected
                   ? 'bg-primary text-primary-foreground shadow-md scale-105'
-                  : 'bg-secondary/20 text-secondary-foreground hover:bg-secondary/30'
+                  : 'bg-gray-100 text-gray-800 hover:bg-gray-200'
               }
             `}
             style={

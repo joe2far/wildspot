@@ -1,0 +1,101 @@
+{
+  "total_results": 5,
+  "page": 1,
+  "per_page": 200,
+  "results": [
+    {
+      "id": 1001,
+      "quality_grade": "research",
+      "observed_on": "2026-05-01",
+      "place_guess": "St Stephen's Green, Dublin, Ireland",
+      "obscured": false,
+      "geoprivacy": null,
+      "taxon_geoprivacy": null,
+      "public_positional_accuracy": 12,
+      "license_code": "cc-by",
+      "geojson": { "type": "Point", "coordinates": [-6.2597, 53.3382] },
+      "taxon": { "id": 42069, "name": "Vulpes vulpes", "preferred_common_name": "Red Fox", "iconic_taxon_name": "Mammalia", "rank": "species" },
+      "photos": [
+        {
+          "id": 501,
+          "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/501/square.jpg",
+          "attribution": "(c) Photo Grapher, some rights reserved (CC BY-NC)",
+          "license_code": "cc-by-nc"
+        }
+      ],
+      "user": { "id": 7, "login": "fox_watcher", "name": "Fiona Watcher" }
+    },
+    {
+      "id": 1002,
+      "quality_grade": "research",
+      "observed_on": "2026-04-20",
+      "place_guess": "Phoenix Park, Dublin",
+      "obscured": true,
+      "geoprivacy": "obscured",
+      "taxon_geoprivacy": null,
+      "public_positional_accuracy": 28000,
+      "license_code": "cc0",
+      "geojson": { "type": "Point", "coordinates": [-6.33, 53.36] },
+      "taxon": { "id": 12727, "name": "Erithacus rubecula", "preferred_common_name": "European Robin", "iconic_taxon_name": "Aves", "rank": "species" },
+      "photos": [
+        {
+          "id": 502,
+          "url": "https://static.inaturalist.org/photos/502/square.jpeg",
+          "attribution": "no rights reserved",
+          "license_code": "cc0"
+        },
+        {
+          "id": 503,
+          "url": "https://static.inaturalist.org/photos/503/square.jpeg",
+          "attribution": "(c) Someone Else, all rights reserved",
+          "license_code": null
+        }
+      ],
+      "user": { "id": 8, "login": "robin_r", "name": null }
+    },
+    {
+      "id": 1003,
+      "quality_grade": "research",
+      "observed_on": "2026-03-02",
+      "place_guess": "<img src=x onerror=\"window.__xss=1\">Liffey",
+      "obscured": false,
+      "license_code": "cc-by-sa",
+      "geojson": { "type": "Point", "coordinates": [-6.25, 53.35] },
+      "taxon": { "id": 999, "name": "<script>window.__xss=2</script>Evilus", "preferred_common_name": "<b onmouseover=alert(1)>Mallard</b>", "iconic_taxon_name": "Aves", "rank": "species" },
+      "photos": [
+        {
+          "id": 504,
+          "url": "javascript:alert(1)//square.jpg",
+          "attribution": "(c) Bad Url, some rights reserved (CC BY)",
+          "license_code": "cc-by"
+        }
+      ],
+      "user": { "id": 9, "login": "duck_fan", "name": "Duck Fan" }
+    },
+    {
+      "id": 1004,
+      "quality_grade": "research",
+      "observed_on": "2026-02-02",
+      "place_guess": "Howth, Dublin",
+      "license_code": null,
+      "geojson": { "type": "Point", "coordinates": [-6.06, 53.38] },
+      "taxon": { "id": 41840, "name": "Lutra lutra", "preferred_common_name": "Eurasian Otter (all rights reserved)", "iconic_taxon_name": "Mammalia", "rank": "species" },
+      "photos": [
+        { "id": 505, "url": "https://static.inaturalist.org/photos/505/square.jpg", "attribution": "(c) ARR Person, all rights reserved", "license_code": null }
+      ],
+      "user": { "id": 10, "login": "arr_user", "name": "ARR User" }
+    },
+    {
+      "id": 1005,
+      "quality_grade": "research",
+      "observed_on": "2026-01-15",
+      "place_guess": "Private place",
+      "license_code": "cc-by",
+      "geoprivacy": "private",
+      "geojson": null,
+      "taxon": { "id": 42391, "name": "Erinaceus europaeus", "preferred_common_name": "Hidden Hedgehog", "iconic_taxon_name": "Mammalia", "rank": "species" },
+      "photos": [],
+      "user": { "id": 11, "login": "private_user", "name": null }
+    }
+  ]
+}

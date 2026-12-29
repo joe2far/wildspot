@@ -8,78 +8,71 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import { Observation } from '@/types';
 import { getIconForTaxon } from '@/lib/sources/inaturalist';
-import { COLOR_MAP } from '@/lib/constants';
+import { COLOR_MAP, CLUSTER_CONFIG } from '@/lib/constants';
+import { observationHref } from '@/lib/config';
+import { buildPopupContent } from './popup';
 
-interface MapProps {
+export const OSM_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+const OSM_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+
+/** A requested view. Pass a new object to move the map (even to the same place). */
+export interface MapView {
   center: [number, number];
   zoom: number;
+}
+
+interface MapProps {
+  view: MapView;
   observations: Observation[];
   onObservationClick?: (observation: Observation) => void;
   onMoveEnd?: (center: [number, number], zoom: number) => void;
 }
 
-export function Map({
-  center,
-  zoom,
-  observations,
-  onObservationClick,
-  onMoveEnd,
-}: MapProps) {
+export function Map({ view, observations, onObservationClick, onMoveEnd }: MapProps) {
   const mapRef = useRef<L.Map | null>(null);
   const markerClusterRef = useRef<L.MarkerClusterGroup | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  // Keep the latest callbacks/view in refs so the map is only created once.
+  const onMoveEndRef = useRef(onMoveEnd);
+  const onClickRef = useRef(onObservationClick);
+  const initialView = useRef(view);
+  onMoveEndRef.current = onMoveEnd;
+  onClickRef.current = onObservationClick;
 
-  // Initialize map
+  // Initialize map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    // Create map
     const map = L.map(containerRef.current, {
-      center,
-      zoom,
-      zoomControl: true,
+      center: initialView.current.center,
+      zoom: initialView.current.zoom,
+      zoomControl: false,
     });
+    // Top-right, below the page header and location button (see globals.css).
+    L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // Add OpenStreetMap tiles
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-      maxZoom: 19,
-    }).addTo(map);
+    L.tileLayer(OSM_TILE_URL, { attribution: OSM_ATTRIBUTION, maxZoom: 19 }).addTo(map);
 
-    // Create marker cluster group
     const markerCluster = L.markerClusterGroup({
-      maxClusterRadius: 80,
-      spiderfyOnMaxZoom: true,
-      showCoverageOnHover: false,
-      zoomToBoundsOnClick: true,
+      ...CLUSTER_CONFIG,
+      chunkedLoading: true,
       iconCreateFunction: (cluster) => {
         const count = cluster.getChildCount();
-        let size = 'small';
-        if (count > 50) size = 'large';
-        else if (count > 10) size = 'medium';
-
-        return L.divIcon({
-          html: `<div class="marker-cluster marker-cluster-${size}">${count}</div>`,
-          className: '',
-          iconSize: L.point(
-            size === 'large' ? 50 : size === 'medium' ? 40 : 30,
-            size === 'large' ? 50 : size === 'medium' ? 40 : 30
-          ),
-        });
+        const size = count > 50 ? 'large' : count > 10 ? 'medium' : 'small';
+        const px = size === 'large' ? 50 : size === 'medium' ? 40 : 30;
+        const div = document.createElement('div');
+        div.className = `marker-cluster marker-cluster-${size}`;
+        div.textContent = String(count);
+        return L.divIcon({ html: div, className: '', iconSize: L.point(px, px) });
       },
     });
-
     map.addLayer(markerCluster);
 
-    // Listen to move events
-    if (onMoveEnd) {
-      map.on('moveend', () => {
-        const center = map.getCenter();
-        const zoom = map.getZoom();
-        onMoveEnd([center.lat, center.lng], zoom);
-      });
-    }
+    map.on('moveend', () => {
+      const c = map.getCenter();
+      onMoveEndRef.current?.([c.lat, c.lng], map.getZoom());
+    });
 
     mapRef.current = map;
     markerClusterRef.current = markerCluster;
@@ -91,64 +84,46 @@ export function Map({
     };
   }, []);
 
-  // Update map center and zoom
+  // Apply requested views (skip the initial one, already applied).
   useEffect(() => {
-    if (mapRef.current && center) {
-      mapRef.current.setView(center, zoom);
-    }
-  }, [center, zoom]);
+    const map = mapRef.current;
+    if (!map || view === initialView.current) return;
+    map.setView(view.center, view.zoom);
+  }, [view]);
 
   // Update markers
   useEffect(() => {
-    if (!markerClusterRef.current) return;
+    const cluster = markerClusterRef.current;
+    if (!cluster) return;
+    cluster.clearLayers();
 
-    // Clear existing markers
-    markerClusterRef.current.clearLayers();
-
-    // Add new markers
-    observations.forEach((obs) => {
-      const icon = getIconForTaxon(obs.taxonClass);
+    const markers = observations.map((obs) => {
       const color = COLOR_MAP[obs.taxonClass || 'default'] || COLOR_MAP.default;
-
-      const markerIcon = L.divIcon({
-        html: `<div class="wildlife-marker" style="color: ${color};">${icon}</div>`,
-        className: '',
-        iconSize: L.point(32, 32),
-        iconAnchor: L.point(16, 16),
-      });
+      const iconEl = document.createElement('div');
+      iconEl.className = 'wildlife-marker';
+      iconEl.style.color = color;
+      iconEl.textContent = getIconForTaxon(obs.taxonClass);
 
       const marker = L.marker([obs.latitude, obs.longitude], {
-        icon: markerIcon,
+        icon: L.divIcon({ html: iconEl, className: '', iconSize: L.point(32, 32), iconAnchor: L.point(16, 16) }),
+        title: obs.commonName,
+        alt: obs.commonName,
       });
-
-      // Add popup
-      const popupContent = `
-        <div class="p-2">
-          <div class="font-semibold">${obs.commonName}</div>
-          <div class="text-xs text-gray-600 italic">${obs.scientificName}</div>
-          ${obs.photoThumbnail ? `<img src="${obs.photoThumbnail}" class="w-full mt-2 rounded" />` : ''}
-          <div class="text-xs text-gray-500 mt-2">${obs.placeName || 'Unknown location'}</div>
-        </div>
-      `;
-
-      marker.bindPopup(popupContent);
-
-      // Add click handler
-      if (onObservationClick) {
-        marker.on('click', () => {
-          onObservationClick(obs);
-        });
-      }
-
-      markerClusterRef.current!.addLayer(marker);
+      marker.bindPopup(() => buildPopupContent(obs, observationHref(obs.externalId)), {
+        maxWidth: 260,
+      });
+      marker.on('click', () => onClickRef.current?.(obs));
+      return marker;
     });
-  }, [observations, onObservationClick]);
+    cluster.addLayers(markers);
+  }, [observations]);
 
   return (
     <div
       ref={containerRef}
       className="w-full h-full"
       style={{ minHeight: '400px' }}
+      data-testid="map"
     />
   );
 }

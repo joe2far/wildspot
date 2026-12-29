@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { SearchResult } from '@/types';
 import { debounce } from '@/lib/utils';
+import { describeError, loadSearch } from '@/lib/data';
 
 interface UseSearchReturn {
   results: SearchResult[];
@@ -13,54 +14,47 @@ interface UseSearchReturn {
 }
 
 /**
- * Hook for species search with debouncing
+ * Species search with 300ms debouncing. Responses are cached and de-duplicated
+ * by the data layer; out-of-order responses are ignored.
  */
 export function useSearch(): UseSearchReturn {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const latest = useRef(0);
 
   const performSearch = useCallback(async (query: string) => {
-    if (!query || query.length < 2) {
+    const requestId = ++latest.current;
+    if (query.trim().length < 2) {
       setResults([]);
+      setIsSearching(false);
       return;
     }
-
     setIsSearching(true);
     setError(null);
-
     try {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
-      if (!response.ok) {
-        throw new Error('Search failed');
-      }
-
-      const data = await response.json();
-      setResults(data.results || []);
+      const found = await loadSearch(query);
+      if (requestId === latest.current) setResults(found);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Search failed');
-      setResults([]);
+      if (requestId === latest.current) {
+        setError(describeError(err));
+        setResults([]);
+      }
     } finally {
-      setIsSearching(false);
+      if (requestId === latest.current) setIsSearching(false);
     }
   }, []);
 
-  // Debounced search
-  const search = useCallback(
-    debounce((query: string) => performSearch(query), 300),
-    [performSearch]
-  );
+  const search = useMemo(() => debounce((query: string) => void performSearch(query), 300), [performSearch]);
 
   const clearResults = useCallback(() => {
+    latest.current++;
     setResults([]);
     setError(null);
+    setIsSearching(false);
   }, []);
 
-  return {
-    results,
-    isSearching,
-    error,
-    search,
-    clearResults,
-  };
+  useEffect(() => () => void latest.current++, []);
+
+  return { results, isSearching, error, search, clearResults };
 }
