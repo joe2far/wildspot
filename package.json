@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "build:static": "STATIC_EXPORT=true next build",
-    "build:pages": "STATIC_EXPORT=true BASE_PATH=/wildspot next build",
+    "build:pages": "STATIC_EXPORT=true next build && node scripts/pages-cname.mjs",
     "start": "next start",
     "serve:static": "node scripts/serve-static.mjs",
     "lint": "next lint",

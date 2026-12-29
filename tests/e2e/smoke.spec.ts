@@ -202,3 +202,40 @@ test.describe('main map page', () => {
     expect(log.inatApi.filter((u) => u.includes('/v1/observations?')).length).toBe(4);
   });
 });
+
+test.describe('site URLs and metadata', () => {
+  // Static builds follow BASE_PATH (same value as the build); the server build is at the root.
+  function expectedSite(projectName: string) {
+    const base = projectName === 'static' ? (process.env.BASE_PATH ?? '').replace(/\/+$/, '') : '';
+    const origin = base === '/wildspot' ? 'https://joe2far.github.io' : 'https://wildspotmap.com';
+    return { base, home: `${origin}${base}/` };
+  }
+
+  test('home page has canonical and Open Graph URLs for its site', async ({ page }, testInfo) => {
+    const { home } = expectedSite(testInfo.project.name);
+    await mockNetwork(page);
+    await page.goto('./');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', home);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', home);
+    // No analytics beacon unless NEXT_PUBLIC_CF_BEACON_TOKEN was set at build time.
+    await expect(page.locator('script[data-cf-beacon]')).toHaveCount(0);
+  });
+
+  test('observation page does not claim the home page as canonical', async ({ page }) => {
+    await mockNetwork(page);
+    await page.goto('observation/?id=1001');
+    await expect(page.getByRole('heading', { name: 'Red Fox', level: 2 })).toBeVisible();
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:url"]')).toHaveCount(0);
+  });
+
+  test('manifest start_url and scope match the base path', async ({ page }, testInfo) => {
+    const { base } = expectedSite(testInfo.project.name);
+    const response = await page.request.get('manifest.webmanifest');
+    expect(response.ok()).toBe(true);
+    const manifest = await response.json();
+    expect(manifest.start_url).toBe(`${base}/`);
+    expect(manifest.scope).toBe(`${base}/`);
+    expect(manifest.icons[0].src).toBe(`${base}/favicon.svg`);
+  });
+});

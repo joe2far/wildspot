@@ -7,8 +7,9 @@ Project state lives in the repo: **ROADMAP.md** (current state, next steps, mile
 ## Standing rules
 
 - Never merge to `main`, deploy, change repo visibility, add paid services, spend money, or hand over to an oo bot without **Joe's explicit approval**.
-- Owner/manager: Devsy. No handover has happened.
-- Hosting: **GitHub Pages** (static export), live since 29 Dec 2026 at https://joe2far.github.io/wildspot/ (no custom domain; domain still undecided). Pages serves branch `gh-pages`, path `/`, which holds only build output. Merging to `main` does **not** redeploy; redeploy/rollback is manual with Joe's approval (see OPS.md). Railway is a documented alternative. The repo `joe2far/wildspot` is public.
+- Owner: Joe. Manager: oo-wildspot · App operating officer (Devsy handed over on 29 Dec 2026).
+- Keep WildSpot free: no ads or paid features (most iNaturalist content is CC BY-NC).
+- Hosting: **GitHub Pages** (static export), live since 29 Dec 2026 at https://joe2far.github.io/wildspot/ (custom domain https://wildspotmap.com prepared in code but not live; cutover runbook in OPS.md). Pages serves branch `gh-pages`, path `/`, which holds only build output. Merging to `main` does **not** redeploy; redeploy/rollback is manual with Joe's approval (see OPS.md). Railway is a documented alternative. The repo `joe2far/wildspot` is public.
 - Never deploy (push to `gh-pages`) or change GitHub/Pages settings without Joe's explicit approval.
 - All commits use `Joe Farrell <1777210+joe2far@users.noreply.github.com>` as author and committer. Merge approved PRs locally (`--no-ff`, noreply identity, push with a lease) rather than via GitHub's web UI/API (see OPS.md "Commit identity").
 - Code licence: MIT (`LICENSE`). iNaturalist and OpenStreetMap content keep their own licences; never imply otherwise.
@@ -28,7 +29,7 @@ Next.js 15 (App Router) · TypeScript strict · Tailwind CSS + shadcn/ui · Leaf
 Two build modes from one codebase (configured in `next.config.js`):
 
 - **Server build** (`npm run build`, Railway via `railway.json`; alternative route): `NEXT_PUBLIC_DATA_MODE=proxy`. The browser calls `/api/*` (`app/api/**/route.server.ts`). Routes call iNaturalist server-side with `INAT_USER_AGENT` and a process-wide cache/throttle. The `.server.ts` page extension is only enabled in this mode. Build output goes to `.next-server/` (`distDir`), because static exports always use `.next/` as their scratch dir and the two builds must coexist.
-- **Static export** (`STATIC_EXPORT=true`; `npm run build:static`, or `npm run build:pages` with `BASE_PATH=/wildspot`; the live GitHub Pages site, published manually to `gh-pages`): output goes to `out/` (`distDir: 'out'`). `NEXT_PUBLIC_DATA_MODE=direct`: the browser calls `api.inaturalist.org` (CORS `*`). Browsers can't set User-Agent.
+- **Static export** (`STATIC_EXPORT=true`; `npm run build:static`, or `npm run build:pages` for GitHub Pages, published manually to `gh-pages`): output goes to `out/` (`distDir: 'out'`). `build:pages` targets the custom domain https://wildspotmap.com at the root (no basePath) and keeps `out/CNAME` (from `public/CNAME`); `BASE_PATH=/wildspot npm run build:pages` is the legacy/rollback build for https://joe2far.github.io/wildspot/, and `scripts/pages-cname.mjs` deletes `out/CNAME` from it. `next.config.js` derives `NEXT_PUBLIC_SITE_ORIGIN` (`https://joe2far.github.io` for `/wildspot`, else `https://wildspotmap.com`) for `metadataBase`, canonical and Open Graph URLs. `NEXT_PUBLIC_DATA_MODE=direct`: the browser calls `api.inaturalist.org` (CORS `*`). Browsers can't set User-Agent.
 
 Key modules:
 
@@ -43,15 +44,16 @@ Key modules:
 - `components/map/Map.tsx` (Leaflet, created once; `view` prop object moves the map) + `components/map/popup.ts` (safe DOM popup builder)
 - `app/page.tsx`: main map (debounced query centre, 600 ms); `app/observation/page.tsx`: detail page at `/observation/?id=`
 - `app/manifest.ts`: basePath-aware web manifest; icon is `public/favicon.svg`
+- `app/layout.tsx`: `metadataBase` (`SITE_ORIGIN`), canonical + Open Graph URLs (the observation page overrides them to none), and `components/analytics/CloudflareWebAnalytics.tsx` (Cloudflare Web Analytics beacon; renders only when `NEXT_PUBLIC_CF_BEACON_TOKEN` is set at build time; never hardcode a token)
 
 ## Commands
 
 - `npm run dev`: dev server (proxy mode)
 - `npm run build` / `npm run start`: server build / serve it (`PORT` respected)
-- `npm run build:static` / `npm run build:pages`: static export (root / `/wildspot`)
-- `npm run serve:static -- --dir out --port 4310 --base /wildspot`: preview an export
+- `npm run build:static` / `npm run build:pages`: static export at the root (`build:pages` also checks `out/CNAME`); `BASE_PATH=/wildspot npm run build:pages`: legacy `/wildspot` export without CNAME
+- `npm run serve:static -- --dir out --port 4310` (add `--base /wildspot` for the legacy build): preview an export
 - `npm run lint`, `npm run typecheck`, `npm test` (Vitest), `npm run check` (all three)
-- `npm run test:e2e`: Playwright against both builds (needs `npm run build && npm run build:pages` first; uses local Chrome, `PLAYWRIGHT_CHANNEL=chromium` to switch; `E2E_MODES=static|server`)
+- `npm run test:e2e`: Playwright against both builds (needs `npm run build && npm run build:pages` first; uses local Chrome, `PLAYWRIGHT_CHANNEL=chromium` to switch; `E2E_MODES=static|server`; `BASE_PATH=/wildspot E2E_MODES=static` tests the legacy export)
 
 ## Testing conventions
 
@@ -68,4 +70,4 @@ Key modules:
 
 ## Environment variables
 
-All optional; see `.env.example`: `STATIC_EXPORT`, `BASE_PATH`, `NEXT_PUBLIC_DATA_MODE`, `NEXT_PUBLIC_INAT_LICENSES`, `INAT_USER_AGENT`, `INAT_API_BASE`.
+All optional; see `.env.example`: `STATIC_EXPORT`, `BASE_PATH`, `NEXT_PUBLIC_DATA_MODE`, `NEXT_PUBLIC_INAT_LICENSES`, `NEXT_PUBLIC_CF_BEACON_TOKEN`, `INAT_USER_AGENT`, `INAT_API_BASE`.

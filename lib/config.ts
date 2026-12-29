@@ -4,7 +4,10 @@
  * NEXT_PUBLIC_* values are inlined at build time by next.config.js:
  * - NEXT_PUBLIC_DATA_MODE: 'proxy' (server build, browser calls /api/*) or
  *   'direct' (static export, browser calls api.inaturalist.org directly).
- * - NEXT_PUBLIC_BASE_PATH: '' or e.g. '/wildspot' for GitHub Pages.
+ * - NEXT_PUBLIC_BASE_PATH: '' (default; https://wildspotmap.com) or a sub-path
+ *   such as '/wildspot' (legacy GitHub Pages project site).
+ * - NEXT_PUBLIC_SITE_ORIGIN: public origin for canonical/Open Graph URLs
+ *   (https://wildspotmap.com, or https://joe2far.github.io for '/wildspot').
  */
 
 export type DataMode = 'proxy' | 'direct';
@@ -13,6 +16,8 @@ export const DATA_MODE: DataMode =
   process.env.NEXT_PUBLIC_DATA_MODE === 'direct' ? 'direct' : 'proxy';
 
 export const BASE_PATH: string = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
+export const SITE_ORIGIN: string = process.env.NEXT_PUBLIC_SITE_ORIGIN || 'https://wildspotmap.com';
 
 /** Prefix a root-relative public asset path with the configured basePath. */
 export function withBasePath(path: string): string {

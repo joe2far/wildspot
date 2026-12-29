@@ -1,10 +1,10 @@
 # WildSpot Roadmap
 
-_Last updated: 29 Dec 2026 by Devsy (current owner/manager). No handover has happened._
+_Last updated: 29 Dec 2026 by oo-wildspot · App operating officer (current manager; Devsy handed WildSpot over on 29 Dec 2026)._
 
 ## Current state
 
-- **Live (first launch 29 Dec 2026, around 01:00 Europe/Dublin = UTC) at the free GitHub Pages address https://joe2far.github.io/wildspot/.** No custom domain, no paid service. Deployed with Joe's approval.
+- **Live (first launch 29 Dec 2026, around 01:00 Europe/Dublin = UTC) at the free GitHub Pages address https://joe2far.github.io/wildspot/.** No custom domain live yet, no paid service. Deployed with Joe's approval.
 - **Merged:** with Joe's approval, PR #51 (`feat/launch-ready`) was merged into `main` on 29 Dec 2026 as `f8f9265fc62eff88ba7064dbd3ed4e0f41525814`.
 - **Repo `joe2far/wildspot` is public.**
 - **Hosting:** GitHub Pages serves branch `gh-pages`, path `/` (root). `gh-pages` is an independent branch holding only static build output (`npm run build:pages`). Initial deployment commit: `e58a4ad078c63d55e74db71a6f7cb5abdfdc2807`, built from `main` `f8f9265`. **Merging to `main` does not redeploy**: every deployment is a manual push to `gh-pages` with Joe's approval (procedure in [OPS.md](OPS.md#redeploy-procedure-github-pages)). Railway stays documented as an alternative.
@@ -15,7 +15,7 @@ _Last updated: 29 Dec 2026 by Devsy (current owner/manager). No handover has hap
 - **iNaturalist API guidance verified** (recommended practices, revised 27 Feb 2025, read 29 Dec 2026): ~1 req/s, ~10k requests/day, delays/back-off on 429, custom User-Agent where the environment allows it.
 - MVP map (Leaflet + OSM, clustering, category filters, species search) works in two build modes:
   - server build (`npm run build`): `/api/*` proxy with an identifying User-Agent and a shared cache (Railway-ready, `railway.json`)
-  - static export (`npm run build:static`, `npm run build:pages` for `/wildspot` basePath): browser calls iNaturalist directly (the live GitHub Pages site)
+  - static export (`npm run build:static`, `npm run build:pages` for the root of wildspotmap.com, or with `BASE_PATH=/wildspot` for the old project address): browser calls iNaturalist directly (the live GitHub Pages site)
 - Attribution: photo credit and licence, observer, observation licence, link to iNaturalist, and "Data from iNaturalist" + OSM in page headers. Only CC0/CC content is shown.
 - API politeness: 1 req/s throttle, 10k/day budget, TTL cache, in-flight dedupe, 429 back-off, debounced map movement and search, visible error states.
 - Security: map popups are built with DOM `textContent` and http(s)-only URLs (XSS fix with regression tests).
@@ -24,7 +24,7 @@ _Last updated: 29 Dec 2026 by Devsy (current owner/manager). No handover has hap
 ## Next steps (need Joe's decisions)
 
 1. Finish the remaining manual smoke checks on the live site (README "Launch checklist": mobile/desktop bottom-sheet attribution, search, location button, network hosts, manifest).
-2. Domain: stay on `joe2far.github.io/wildspot/` or choose a custom domain (a cost for Joe to approve).
+2. Domain: Joe chose **wildspotmap.com** (Cloudflare Registrar, $11.17/year; Joe buys it himself). The root build, `public/CNAME`, optional Cloudflare Web Analytics beacon and [cutover runbook](OPS.md#custom-domain-cutover-wildspotmapcom) are prepared on branch `custom-domain`. Waiting for the purchase and Joe's approval to merge, create DNS records, change Pages settings and deploy. Then enable free Cloudflare Web Analytics and report usage.
 3. Confirm the non-commercial stance (NC content is shown by default).
 4. Review iNaturalist's [Terms of Use](https://www.inaturalist.org/terms).
 5. Optional (Joe): change GitHub email privacy settings so web UI/API merges stop using a personal email; until then, merge locally with the noreply identity (OPS.md "Commit identity").
@@ -37,6 +37,7 @@ _Last updated: 29 Dec 2026 by Devsy (current owner/manager). No handover has hap
 | M0: MVP map | Done (merged, PR #1) |
 | M1: Launch readiness (CI, tests, attribution, licensing, static export, docs) | Done (merged 29 Dec 2026, PR #51, `f8f9265`) |
 | M2: First public launch (GitHub Pages) | Done: repo public, live at https://joe2far.github.io/wildspot/ since 29 Dec 2026 (`gh-pages` `e58a4ad`, built from `f8f9265`). Some manual smoke checks still open. |
+| M2.1: Custom domain wildspotmap.com + Cloudflare Web Analytics | Prepared in code; not merged or deployed. Needs domain purchase, DNS, Pages settings, HTTPS and an analytics site. |
 | M3: Post-launch hardening | Not started |
 
 ### M3 candidates
@@ -52,6 +53,7 @@ _Last updated: 29 Dec 2026 by Devsy (current owner/manager). No handover has hap
 ## Constraints and standing rules
 
 - Never merge to `main`, deploy (including any push to `gh-pages`), change repo visibility or GitHub settings, add paid services, spend money, or hand over to an oo bot **without Joe's explicit approval**.
+- WildSpot stays free and non-commercial: no ads or paid features, because most iNaturalist content is CC BY-NC.
 - Only openly licensed (CC0/CC) iNaturalist content. Never republish all-rights-reserved content. Keep attribution visible.
 - Respect iNaturalist's rate guidance (~1 req/s, ~10k/day, back off on 429) and obscured locations. Never log user locations.
 - No workflow may deploy automatically on merge. CI stays read-only.

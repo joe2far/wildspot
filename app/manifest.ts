@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { withBasePath } from '@/lib/config';
 
 // Generated at build time so start_url/scope/icons include the basePath
-// (e.g. /wildspot on GitHub Pages).
+// (none for https://wildspotmap.com; /wildspot for the legacy project-site build).
 export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {

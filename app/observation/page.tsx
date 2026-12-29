@@ -4,6 +4,11 @@ import { ObservationDetail } from './ObservationDetail';
 
 export const metadata: Metadata = {
   title: 'Observation - WildSpot',
+  // The observation id is in ?id= and loaded client-side, so a static
+  // canonical/og:url would collapse every observation onto one URL (or the
+  // home page, inherited from the layout). Omit both here.
+  alternates: { canonical: null },
+  openGraph: { type: 'website', siteName: 'WildSpot', title: 'Observation - WildSpot' },
 };
 
 // Static page; the observation id comes from ?id= and is loaded client-side,
