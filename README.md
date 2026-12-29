@@ -4,7 +4,7 @@
 
 WildSpot is a web app (installable as a PWA) that shows publicly available, openly licensed wildlife and plant observations from iNaturalist on an interactive OpenStreetMap map.
 
-**Status (29 Dec 2026):** launch preparation is implemented on branch `feat/launch-ready` and is awaiting Joe's review. Nothing has been merged or deployed, and the repository is still private. GitHub Pages is the chosen launch route; Joe has conditionally approved making the repository public (see the [launch checklist](#launch-checklist)). See [ROADMAP.md](ROADMAP.md).
+**Status (29 Dec 2026):** live at **https://joe2far.github.io/wildspot/** (GitHub Pages, free, no custom domain), first launched on 29 Dec 2026 with Joe's approval. The launch work (PR #51) is merged into `main` and the repository is public. Pages serves the `gh-pages` branch, which is published manually; merging to `main` does not redeploy. See [ROADMAP.md](ROADMAP.md) and [OPS.md](OPS.md) (redeploy and rollback procedure).
 
 ## Features
 
@@ -49,7 +49,7 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on pull requests 
 
 | | Server build (`npm run build`) | Static export (`npm run build:static` / `build:pages`) |
 | --- | --- | --- |
-| Hosting | Railway or any Node host (documented alternative) | **GitHub Pages (chosen route)** or any static host |
+| Hosting | Railway or any Node host (documented alternative) | **GitHub Pages (live)** or any static host |
 | Browser talks to | this app's `/api/*` routes | `api.inaturalist.org` directly (it sends `Access-Control-Allow-Origin: *`) |
 | User-Agent to iNaturalist | identifying `WildSpot/…` UA (`INAT_USER_AGENT`) | the visitor's browser UA. Browsers don't let pages override `User-Agent`; iNaturalist recommends a custom UA only "if your development environment allows it" |
 | Cache | in-memory, shared by all visitors (per server process) | in-memory, per browser tab |
@@ -74,20 +74,19 @@ The observation detail page is `/observation/?id=<id>`. It uses a query paramete
 
 ## Launch checklist
 
-> **Not launched.** Nothing has been merged or deployed and the repository is still private. Merging, deploying, changing repository visibility, spending money and handing over to an oo bot each need Joe's explicit approval. The launch PR goes to Joe for review before any merge or deployment.
+> **Launched 29 Dec 2026** at https://joe2far.github.io/wildspot/ via Route A. Merging, deploying (including redeploys and rollbacks), changing repository visibility or GitHub settings, spending money and handing over to an oo bot each still need Joe's explicit approval. Redeploys follow the procedure in [OPS.md](OPS.md#redeploy-procedure-github-pages).
 
-**Chosen route: A (public repo + GitHub Pages).** Route B (Railway) stays documented as an alternative.
+**Chosen route: A (public repo + GitHub Pages), now live.** Route B (Railway) stays documented as an alternative.
 
 ### Route A (chosen): public repo + GitHub Pages (free)
 
 GitHub Pages is free for **public** repositories. Pages from a **private** repo needs a paid GitHub plan (see [GitHub Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages) and [GitHub pricing](https://github.com/pricing)).
 
-1. [x] **Joe approved making `joe2far/wildspot` public, on condition of** (a) a full git-history secrets scan and (b) a `LICENSE` file in the launch PR. The visibility change itself is made separately by Joe after reviewing the scan. Making a repo public cannot be quietly undone: forks and caches may persist.
-2. [x] **Secrets scan of the existing history:** on 29 Dec 2026, gitleaks 8.30.1 ran `gitleaks detect --log-opts=--all` on a mirror clone of `joe2far/wildspot` covering all branches and PR refs (4 commits, up to `b9c73ee`): **0 leaks**. Awaiting review by Joe.
-   - [ ] The `feat/launch-ready` commits (`773a321` onwards) were not on the remote at scan time, so they were **not** covered. Re-run the scan over all refs once the branch is pushed and before the visibility change.
+1. [x] **`joe2far/wildspot` is public.** Joe approved this on condition of (a) a full git-history secrets scan and (b) a `LICENSE` file in the launch PR. Before going public, branch history was rewritten to replace personal emails with GitHub noreply addresses; Joe accepted the known exception that the closed PR #1's retained ref `refs/pull/1/head` still reaches an old commit containing a personal email (details in [OPS.md](OPS.md#commit-identity)). Making a repo public cannot be quietly undone: forks and caches may persist.
+2. [x] **Secrets scan of the existing history:** on 29 Dec 2026, gitleaks 8.30.1 ran `gitleaks detect --log-opts=--all` on a mirror clone of `joe2far/wildspot` covering all branches and PR refs (4 commits, up to the pre-rewrite `b9c73ee`): **0 leaks**. Commit IDs from before the history rewrite no longer match current `main`.
 3. [x] **Software licence:** [MIT](LICENSE), added in the launch PR. See [License](#license).
-4. [ ] **Domain (undecided):** use `https://joe2far.github.io/wildspot/` (`npm run build:pages`) or a custom domain. A custom domain at the root needs `npm run build:static` (no basePath), a `CNAME` file in `public/`, DNS records, and "Enforce HTTPS". Registering a domain would be a cost for Joe to approve.
-5. [ ] **Enable Pages** (after Joe approves the deployment): Settings → Pages. Either add a deploy workflow (`actions/upload-pages-artifact` + `actions/deploy-pages`, manual `workflow_dispatch` only, never on merge), or publish `out/` to a `gh-pages` branch. `public/.nojekyll` is included so `_next/` is served.
+4. [ ] **Domain (undecided):** currently live on the free `https://joe2far.github.io/wildspot/` (`npm run build:pages`). Moving to a custom domain is still open. A custom domain at the root needs `npm run build:static` (no basePath), a `CNAME` file in `public/`, DNS records, and "Enforce HTTPS". Registering a domain would be a cost for Joe to approve.
+5. [x] **Pages enabled and first deployment done** (29 Dec 2026, with Joe's approval): Pages serves branch `gh-pages`, path `/`. `gh-pages` is an independent branch containing only the `out/` build output (including `.nojekyll`, so `_next/` is served). Initial deployment commit `e58a4ad`, built from `main` `f8f9265`. There is no deploy workflow; merging to `main` does not redeploy.
 6. [ ] Note the trade-off: the static site calls iNaturalist from visitors' browsers with the browser's User-Agent (see Architecture). iNaturalist recommends a custom User-Agent only where the environment allows it, which browsers don't.
 
 ### Route B (alternative): Railway (repo can stay private)
@@ -104,7 +103,7 @@ GitHub Pages is free for **public** repositories. Pages from a **private** repo 
 - [x] **iNaturalist API guidance:** the [API recommended practices](https://www.inaturalist.org/pages/api+recommended+practices) (revised 27 Feb 2025) were read on 29 Dec 2026 and confirm the ~1 req/s and ~10k requests/day figures, delays/back-off on 429, and a custom User-Agent where the environment allows it. The client already matches this.
 - [ ] **iNaturalist Terms of Use:** review the [Terms of Use](https://www.inaturalist.org/terms) before launch. Consider contacting iNaturalist if traffic is expected to be high.
 - [ ] **OSM tile usage policy:** `tile.openstreetmap.org` is a donated service with a [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). It requires visible attribution (done), forbids heavy use, and may block apps without notice. For meaningful traffic, move to a commercial or self-hosted tile provider (a cost decision).
-- [ ] **Manual smoke checks** on the deployed URL:
+- [ ] **Manual smoke checks** on the deployed URL (29 Dec 2026: page and all 34 published files loaded and matched the build; live observations and photos displayed; attribution visible; an observation detail page worked. Items not ticked below have not been recorded as checked):
   - [ ] map loads with tiles; markers/clusters appear around Dublin
   - [ ] "Data from iNaturalist" and the OpenStreetMap credit are visible with the bottom sheet collapsed **and** expanded, on a phone and on desktop
   - [ ] each observation card and map popup shows photo credit + licence link, observer link, observation licence and "View on iNaturalist"

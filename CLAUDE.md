@@ -8,7 +8,9 @@ Project state lives in the repo: **ROADMAP.md** (current state, next steps, mile
 
 - Never merge to `main`, deploy, change repo visibility, add paid services, spend money, or hand over to an oo bot without **Joe's explicit approval**.
 - Owner/manager: Devsy. No handover has happened.
-- Launch route: **GitHub Pages** (static export); Railway is a documented alternative. Nothing is deployed and the repo is still private. Joe approved going public conditionally (secrets scan review + `LICENSE`); The visibility change is made separately by Joe. Domain undecided.
+- Hosting: **GitHub Pages** (static export), live since 29 Dec 2026 at https://joe2far.github.io/wildspot/ (no custom domain; domain still undecided). Pages serves branch `gh-pages`, path `/`, which holds only build output. Merging to `main` does **not** redeploy; redeploy/rollback is manual with Joe's approval (see OPS.md). Railway is a documented alternative. The repo `joe2far/wildspot` is public.
+- Never deploy (push to `gh-pages`) or change GitHub/Pages settings without Joe's explicit approval.
+- All commits use `Joe Farrell <1777210+joe2far@users.noreply.github.com>` as author and committer. Merge approved PRs locally (`--no-ff`, noreply identity, push with a lease) rather than via GitHub's web UI/API (see OPS.md "Commit identity").
 - Code licence: MIT (`LICENSE`). iNaturalist and OpenStreetMap content keep their own licences; never imply otherwise.
 - Never put personal email addresses or other personal details in repo docs.
 - Never add a workflow that deploys automatically on merge. CI must stay read-only (`permissions: contents: read`).
@@ -26,7 +28,7 @@ Next.js 15 (App Router) · TypeScript strict · Tailwind CSS + shadcn/ui · Leaf
 Two build modes from one codebase (configured in `next.config.js`):
 
 - **Server build** (`npm run build`, Railway via `railway.json`; alternative route): `NEXT_PUBLIC_DATA_MODE=proxy`. The browser calls `/api/*` (`app/api/**/route.server.ts`). Routes call iNaturalist server-side with `INAT_USER_AGENT` and a process-wide cache/throttle. The `.server.ts` page extension is only enabled in this mode. Build output goes to `.next-server/` (`distDir`), because static exports always use `.next/` as their scratch dir and the two builds must coexist.
-- **Static export** (`STATIC_EXPORT=true`; `npm run build:static`, or `npm run build:pages` with `BASE_PATH=/wildspot`; GitHub Pages, the chosen route): output goes to `out/` (`distDir: 'out'`). `NEXT_PUBLIC_DATA_MODE=direct`: the browser calls `api.inaturalist.org` (CORS `*`). Browsers can't set User-Agent.
+- **Static export** (`STATIC_EXPORT=true`; `npm run build:static`, or `npm run build:pages` with `BASE_PATH=/wildspot`; the live GitHub Pages site, published manually to `gh-pages`): output goes to `out/` (`distDir: 'out'`). `NEXT_PUBLIC_DATA_MODE=direct`: the browser calls `api.inaturalist.org` (CORS `*`). Browsers can't set User-Agent.
 
 Key modules:
 
