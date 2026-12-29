@@ -205,6 +205,8 @@ The map uses the free donated server `https://tile.openstreetmap.org/{z}/{x}/{y}
 
 ## Installed app icons
 
+Deployed on 29 Dec 2026 at 21:24 Europe/Dublin with Joe's explicit approval. PR #53 was merged into `main` as `5e01591012877cfaff2c04f891cbe6b80f7ed5aa` and deployed as `gh-pages` `81d241bb6d8fcec4c8924dc1e8ee455132ab3f85`. The icons and favicon use a white leaf on green. All 41 published files matched the build, and live iNaturalist observations and analytics remained present. The previous deployment is `3d2fca1`.
+
 The manifest provides full-bleed maskable 192px and 512px icons in `public/icons/`, rounded `any` icons in the same sizes, and `public/apple-touch-icon.png`. After deploying a changed icon, Chrome on Android may take a while to refresh an installed app's icon; removing and reinstalling the app applies it immediately.
 
 ## Routine checks
