@@ -4,7 +4,7 @@
 
 WildSpot is a web app (installable as a PWA) that shows publicly available, openly licensed wildlife and plant observations from iNaturalist on an interactive OpenStreetMap map.
 
-**Status (29 Dec 2026):** launch preparation is implemented on branch `feat/launch-ready` and is awaiting Joe's review. Nothing has been merged, deployed or made public. See [ROADMAP.md](ROADMAP.md).
+**Status (29 Dec 2026):** launch preparation is implemented on branch `feat/launch-ready` and is awaiting Joe's review. Nothing has been merged or deployed, and the repository is still private. GitHub Pages is the chosen launch route; Joe has conditionally approved making the repository public (see the [launch checklist](#launch-checklist)). See [ROADMAP.md](ROADMAP.md).
 
 ## Features
 
@@ -49,12 +49,12 @@ CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on pull requests 
 
 | | Server build (`npm run build`) | Static export (`npm run build:static` / `build:pages`) |
 | --- | --- | --- |
-| Hosting | Railway or any Node host | GitHub Pages or any static host |
+| Hosting | Railway or any Node host (documented alternative) | **GitHub Pages (chosen route)** or any static host |
 | Browser talks to | this app's `/api/*` routes | `api.inaturalist.org` directly (it sends `Access-Control-Allow-Origin: *`) |
-| User-Agent to iNaturalist | identifying `WildSpot/…` UA (`INAT_USER_AGENT`) | the visitor's browser UA. Browsers don't let pages override `User-Agent`, so this can't be fixed client-side |
+| User-Agent to iNaturalist | identifying `WildSpot/…` UA (`INAT_USER_AGENT`) | the visitor's browser UA. Browsers don't let pages override `User-Agent`; iNaturalist recommends a custom UA only "if your development environment allows it" |
 | Cache | in-memory, shared by all visitors (per server process) | in-memory, per browser tab |
 | Rate limit (~1 req/s, 10k/day) | applies to the whole server, so all visitors share one budget | applies per tab, spread across visitors' IPs |
-| Cost | Railway usage-based pricing | free on GitHub Pages (public repo) |
+| Cost | Railway: Hobby plan $5/month minimum usage, extra usage billed on top; a Free plan is also listed ([pricing](https://railway.com/pricing), checked 29 Dec 2026) | free on GitHub Pages for public repos |
 
 Both modes use the same client code ([lib/inat/client.ts](lib/inat/client.ts)): throttled to one request per second, a daily budget of 10k requests, a TTL cache, de-duplication of identical in-flight requests, and exponential back-off on HTTP 429 (honouring `Retry-After`) with a visible error once retries run out. The proxy routes live in `app/api/**/route.server.ts`. The `.server.ts` page extension is only enabled for server builds, so static exports leave them out.
 
@@ -70,27 +70,30 @@ The observation detail page is `/observation/?id=<id>`. It uses a query paramete
 - **No-derivatives (ND) photos** use uncropped thumbnails and are letterboxed instead of cropped.
 - **Restricting licences:** set `NEXT_PUBLIC_INAT_LICENSES` (see `.env.example`), e.g. `cc0,cc-by,cc-by-sa` to exclude NC and ND content.
 - **Location privacy:** only iNaturalist's public coordinates are used. Obscured observations are labelled "location obscured" and the map doesn't zoom in on them as if they were exact. Private-location observations (no public coordinates) are not shown. The visitor's own location stays in the browser: it is requested at low accuracy, rounded to about 1 km before any query, and never logged.
-- **API politeness:** iNaturalist asks for roughly 1 request/second and about 10,000 requests/day, plus back-off on 429. Map movement is debounced (600 ms) and search is debounced (300 ms). Before launch, read the [API recommended practices](https://www.inaturalist.org/pages/api+recommended+practices) and [terms](https://www.inaturalist.org/pages/terms) yourself; see the checklist below.
+- **API politeness:** iNaturalist's [API recommended practices](https://www.inaturalist.org/pages/api+recommended+practices) (revised 27 Feb 2025, read 29 Dec 2026) ask clients to keep to about 1 request per second and around 10,000 API requests per day, to add delays (especially after a 429), and to send a custom User-Agent if the development environment allows it. WildSpot's client enforces exactly these limits. Map movement is debounced (600 ms) and search is debounced (300 ms). See also iNaturalist's [Terms of Use](https://www.inaturalist.org/terms).
 
 ## Launch checklist
 
-> **Nothing here has been done yet.** Merging, deploying, making the repo public, spending money and handing over to an oo bot each need Joe's explicit approval.
+> **Not launched.** Nothing has been merged or deployed and the repository is still private. Merging, deploying, changing repository visibility, spending money and handing over to an oo bot each need Joe's explicit approval. The launch PR goes to Joe for review before any merge or deployment.
 
-### Route A: public repo + GitHub Pages (free)
+**Chosen route: A (public repo + GitHub Pages).** Route B (Railway) stays documented as an alternative.
+
+### Route A (chosen): public repo + GitHub Pages (free)
 
 GitHub Pages is free for **public** repositories. Pages from a **private** repo needs a paid GitHub plan (see [GitHub Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages) and [GitHub pricing](https://github.com/pricing)).
 
-1. [ ] **Joe approves making `joe2far/wildspot` public.** This cannot be quietly undone: forks and caches may persist.
-2. [ ] **Scan the full git history for secrets** before going public, e.g. `gitleaks git --redact -v .` or `trufflehog git file://$PWD`. A quick local grep on 29 Dec 2026 found only the placeholder `UPSTASH_REDIS_TOKEN=your_redis_token` in `.env.example`. That grep is **not** a substitute for a proper scan.
-3. [ ] **Choose a software licence** and add a `LICENSE` file. The previous README claimed MIT, but there is no `LICENSE` file, so the code is currently unlicensed (all rights reserved). This doesn't change the licences of iNaturalist content.
-4. [ ] **Domain:** use `https://joe2far.github.io/wildspot/` (`npm run build:pages`) or a custom domain. A custom domain at the root needs `npm run build:static` (no basePath), a `CNAME` file in `public/`, DNS records, and "Enforce HTTPS". The domain registration would be a cost for Joe to approve.
-5. [ ] **Enable Pages:** Settings → Pages. Either add a deploy workflow (`actions/upload-pages-artifact` + `actions/deploy-pages`, manual `workflow_dispatch` only, added after approval), or publish `out/` to a `gh-pages` branch. `public/.nojekyll` is included so `_next/` is served.
-6. [ ] Note the trade-off: the static site calls iNaturalist from visitors' browsers with the browser's User-Agent (see Architecture).
+1. [x] **Joe approved making `joe2far/wildspot` public, on condition of** (a) a full git-history secrets scan and (b) a `LICENSE` file in the launch PR. The visibility change itself is made separately by Joe after reviewing the scan. Making a repo public cannot be quietly undone: forks and caches may persist.
+2. [x] **Secrets scan of the existing history:** on 29 Dec 2026, gitleaks 8.30.1 ran `gitleaks detect --log-opts=--all` on a mirror clone of `joe2far/wildspot` covering all branches and PR refs (4 commits, up to `b9c73ee`): **0 leaks**. Awaiting review by Joe.
+   - [ ] The `feat/launch-ready` commits (`773a321` onwards) were not on the remote at scan time, so they were **not** covered. Re-run the scan over all refs once the branch is pushed and before the visibility change.
+3. [x] **Software licence:** [MIT](LICENSE), added in the launch PR. See [License](#license).
+4. [ ] **Domain (undecided):** use `https://joe2far.github.io/wildspot/` (`npm run build:pages`) or a custom domain. A custom domain at the root needs `npm run build:static` (no basePath), a `CNAME` file in `public/`, DNS records, and "Enforce HTTPS". Registering a domain would be a cost for Joe to approve.
+5. [ ] **Enable Pages** (after Joe approves the deployment): Settings → Pages. Either add a deploy workflow (`actions/upload-pages-artifact` + `actions/deploy-pages`, manual `workflow_dispatch` only, never on merge), or publish `out/` to a `gh-pages` branch. `public/.nojekyll` is included so `_next/` is served.
+6. [ ] Note the trade-off: the static site calls iNaturalist from visitors' browsers with the browser's User-Agent (see Architecture). iNaturalist recommends a custom User-Agent only where the environment allows it, which browsers don't.
 
-### Route B: Railway (repo can stay private)
+### Route B (alternative): Railway (repo can stay private)
 
-1. [ ] **Joe approves the spend.** Railway bills by usage; check [Railway pricing](https://railway.com/pricing) for current plans. No figures are assumed here.
-2. [ ] Create a service from the private repo (Joe, or with Joe's approval). [railway.json](railway.json) sets build `npm run build`, start `npm run start` (Next.js reads `PORT`), and a health check on `/`.
+1. [ ] **Joe approves the spend.** Railway's Hobby plan is $5/month minimum usage with extra usage billed on top; Railway also lists a Free plan (see [Railway pricing](https://railway.com/pricing), checked 29 Dec 2026).
+2. [ ] Create a service from the repo (Joe, or with Joe's approval). [railway.json](railway.json) sets build `npm run build`, start `npm run start` (Next.js reads `PORT`), and a health check on `/`.
 3. [ ] Set `INAT_USER_AGENT` to identify the app, with a contact URL you are happy to publish.
 4. [ ] Run a **single instance**: the cache and rate limiter are in-memory per process. Scaling out multiplies the request rate to iNaturalist.
 5. [ ] Domain: Railway-provided domain or a custom domain (cost and DNS decision for Joe).
@@ -98,7 +101,8 @@ GitHub Pages is free for **public** repositories. Pages from a **private** repo 
 ### Both routes
 
 - [ ] **NC/ND licences:** by default WildSpot shows CC BY-NC, BY-NC-SA and BY-NC-ND content, which is most of iNaturalist (CC BY-NC is iNaturalist's default licence). That is fine for a **non-commercial** site. If WildSpot ever carries ads, sponsorship or paid features, set `NEXT_PUBLIC_INAT_LICENSES=cc0,cc-by,cc-by-sa` (fewer photos) or get legal advice. ND content must not be modified; thumbnails are letterboxed, not cropped.
-- [ ] **iNaturalist terms:** read the [API recommended practices](https://www.inaturalist.org/pages/api+recommended+practices) and [Terms of Use](https://www.inaturalist.org/pages/terms). These pages could not be fetched during preparation, so the 1 req/s and 10k/day figures come from the project brief. Consider contacting iNaturalist if traffic is expected to be high.
+- [x] **iNaturalist API guidance:** the [API recommended practices](https://www.inaturalist.org/pages/api+recommended+practices) (revised 27 Feb 2025) were read on 29 Dec 2026 and confirm the ~1 req/s and ~10k requests/day figures, delays/back-off on 429, and a custom User-Agent where the environment allows it. The client already matches this.
+- [ ] **iNaturalist Terms of Use:** review the [Terms of Use](https://www.inaturalist.org/terms) before launch. Consider contacting iNaturalist if traffic is expected to be high.
 - [ ] **OSM tile usage policy:** `tile.openstreetmap.org` is a donated service with a [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). It requires visible attribution (done), forbids heavy use, and may block apps without notice. For meaningful traffic, move to a commercial or self-hosted tile provider (a cost decision).
 - [ ] **Manual smoke checks** on the deployed URL:
   - [ ] map loads with tiles; markers/clusters appear around Dublin
@@ -120,6 +124,15 @@ lib/                 config, licences, safe URLs, cache, inat/ (client + throttl
 tests/               unit/ (Vitest), e2e/ (Playwright + iNaturalist mock), fixtures/
 scripts/             serve-static.mjs (local static preview)
 ```
+
+## License
+
+WildSpot's source code is released under the [MIT License](LICENSE).
+
+The MIT License covers only this repository's code. Content the app displays keeps its own licence:
+
+- **iNaturalist observations and photos** belong to their observers and photographers and are shown under each item's own CC0 or Creative Commons licence, as credited next to it. They are not covered by the MIT License.
+- **OpenStreetMap** map data is © OpenStreetMap contributors, available under the [Open Database License (ODbL)](https://www.openstreetmap.org/copyright).
 
 ## Acknowledgments
 

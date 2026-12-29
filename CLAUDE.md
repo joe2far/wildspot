@@ -8,11 +8,14 @@ Project state lives in the repo: **ROADMAP.md** (current state, next steps, mile
 
 - Never merge to `main`, deploy, change repo visibility, add paid services, spend money, or hand over to an oo bot without **Joe's explicit approval**.
 - Owner/manager: Devsy. No handover has happened.
+- Launch route: **GitHub Pages** (static export); Railway is a documented alternative. Nothing is deployed and the repo is still private. Joe approved going public conditionally (secrets scan review + `LICENSE`); The visibility change is made separately by Joe. Domain undecided.
+- Code licence: MIT (`LICENSE`). iNaturalist and OpenStreetMap content keep their own licences; never imply otherwise.
+- Never put personal email addresses or other personal details in repo docs.
 - Never add a workflow that deploys automatically on merge. CI must stay read-only (`permissions: contents: read`).
 - Only display CC0/Creative Commons iNaturalist content. Licence `null`/unknown means all rights reserved: never show it. Every photo shows its own attribution string and licence (linked to the CC deed). Every observation shows observer, observation licence and a link to iNaturalist. "Data from iNaturalist" and OSM credit stay visible and must not be hidden under the map or bottom sheet.
 - Never build HTML from iNaturalist strings. Use React text or DOM `textContent`, and pass every third-party URL through `safeHttpUrl`.
 - Respect obscured locations (use only public coordinates). Never log user coordinates or cache keys containing them.
-- Every iNaturalist request goes through `lib/inat/client.ts` (throttle, cache, dedupe, 429 back-off).
+- Every iNaturalist request goes through `lib/inat/client.ts` (throttle, cache, dedupe, 429 back-off). Limits follow iNaturalist's [API recommended practices](https://www.inaturalist.org/pages/api+recommended+practices) (revised 27 Feb 2025): ~1 req/s, ~10k requests/day, delays on 429. Terms: https://www.inaturalist.org/terms .
 
 ## Stack
 
@@ -22,8 +25,8 @@ Next.js 15 (App Router) · TypeScript strict · Tailwind CSS + shadcn/ui · Leaf
 
 Two build modes from one codebase (configured in `next.config.js`):
 
-- **Server build** (`npm run build`, Railway via `railway.json`): `NEXT_PUBLIC_DATA_MODE=proxy`. The browser calls `/api/*` (`app/api/**/route.server.ts`). Routes call iNaturalist server-side with `INAT_USER_AGENT` and a process-wide cache/throttle. The `.server.ts` page extension is only enabled in this mode. Build output goes to `.next-server/` (`distDir`), because static exports always use `.next/` as their scratch dir and the two builds must coexist.
-- **Static export** (`STATIC_EXPORT=true`; `npm run build:static`, or `npm run build:pages` with `BASE_PATH=/wildspot`): output goes to `out/` (`distDir: 'out'`). `NEXT_PUBLIC_DATA_MODE=direct`: the browser calls `api.inaturalist.org` (CORS `*`). Browsers can't set User-Agent.
+- **Server build** (`npm run build`, Railway via `railway.json`; alternative route): `NEXT_PUBLIC_DATA_MODE=proxy`. The browser calls `/api/*` (`app/api/**/route.server.ts`). Routes call iNaturalist server-side with `INAT_USER_AGENT` and a process-wide cache/throttle. The `.server.ts` page extension is only enabled in this mode. Build output goes to `.next-server/` (`distDir`), because static exports always use `.next/` as their scratch dir and the two builds must coexist.
+- **Static export** (`STATIC_EXPORT=true`; `npm run build:static`, or `npm run build:pages` with `BASE_PATH=/wildspot`; GitHub Pages, the chosen route): output goes to `out/` (`distDir: 'out'`). `NEXT_PUBLIC_DATA_MODE=direct`: the browser calls `api.inaturalist.org` (CORS `*`). Browsers can't set User-Agent.
 
 Key modules:
 

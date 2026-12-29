@@ -5,6 +5,11 @@ _Last updated: 29 Dec 2026 by Devsy (current owner/manager). No handover has hap
 ## Current state
 
 - **Branch `feat/launch-ready`: implemented, awaiting Joe's review. Not merged, not deployed, repo still private.**
+- **Launch route: GitHub Pages (chosen).** Railway stays documented as an alternative. Domain still undecided.
+- **Public repo: conditionally approved by Joe**, pending Joe's review of the secrets scan and the addition of `LICENSE` (now in this PR). Joe makes the visibility change separately.
+- **Secrets scan (29 Dec 2026):** gitleaks 8.30.1, `gitleaks detect --log-opts=--all` on a mirror clone covering all branches and PR refs (4 commits, up to `b9c73ee`): 0 leaks. The `feat/launch-ready` commits were not on the remote then and still need scanning.
+- **Licence:** code is MIT ([LICENSE](LICENSE)); iNaturalist and OpenStreetMap content keep their own licences.
+- **iNaturalist API guidance verified** (recommended practices, revised 27 Feb 2025, read 29 Dec 2026): ~1 req/s, ~10k requests/day, delays/back-off on 429, custom User-Agent where the environment allows it.
 - MVP map (Leaflet + OSM, clustering, category filters, species search) works in two build modes:
   - server build (`npm run build`): `/api/*` proxy with an identifying User-Agent and a shared cache (Railway-ready, `railway.json`)
   - static export (`npm run build:static`, `npm run build:pages` for `/wildspot` basePath): browser calls iNaturalist directly (GitHub Pages-ready)
@@ -15,11 +20,12 @@ _Last updated: 29 Dec 2026 by Devsy (current owner/manager). No handover has hap
 
 ## Next steps (need Joe's decisions)
 
-1. Review and merge `feat/launch-ready` (Joe).
-2. Choose a hosting route: **A)** public repo + GitHub Pages (free), or **B)** Railway (usage cost, repo stays private). See README "Launch checklist".
-3. Choose a software licence (no `LICENSE` file yet) and a domain.
-4. Confirm the non-commercial stance (NC content is shown by default).
-5. Read iNaturalist's API recommended practices and Terms of Use (they could not be fetched during preparation).
+1. Review the secrets scan (Joe) and re-scan once the `feat/launch-ready` commits are pushed, before the visibility change.
+2. Review and merge `feat/launch-ready` (Joe).
+3. Make the repo public (Joe, separately), then enable GitHub Pages and approve the first deployment (manual only). See README "Launch checklist".
+4. Choose a domain: `joe2far.github.io/wildspot/` or a custom domain (cost for Joe to approve).
+5. Confirm the non-commercial stance (NC content is shown by default).
+6. Review iNaturalist's [Terms of Use](https://www.inaturalist.org/terms).
 
 ## Milestones
 
@@ -27,7 +33,7 @@ _Last updated: 29 Dec 2026 by Devsy (current owner/manager). No handover has hap
 | --- | --- |
 | M0: MVP map | Done (merged, PR #1) |
 | M1: Launch readiness (CI, tests, attribution, licensing, static export, docs) | Implemented on `feat/launch-ready`, awaiting review |
-| M2: First public launch (Pages or Railway) | Blocked on Joe's approval |
+| M2: First public launch (GitHub Pages chosen) | Blocked on Joe's review, visibility change and deployment approval |
 | M3: Post-launch hardening | Not started |
 
 ### M3 candidates

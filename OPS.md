@@ -16,10 +16,10 @@ Merging to `main` · any deployment · changing repo visibility or GitHub settin
 
 ## Environments
 
-None deployed yet. The candidate routes (see README "Launch checklist") are:
+None deployed yet. The repo is still private. Routes (see README "Launch checklist"):
 
-- GitHub Pages (static export, `npm run build:pages`): `https://joe2far.github.io/wildspot/`. Requires a public repo.
-- Railway (server build, `railway.json`): private repo, usage-based cost.
+- **GitHub Pages (chosen):** static export, `npm run build:pages`, default URL `https://joe2far.github.io/wildspot/` (domain undecided). Free for public repos. Joe conditionally approved making the repo public, pending Joe's review of the secrets scan (gitleaks 8.30.1, 29 Dec 2026, all refs up to `b9c73ee`: 0 leaks; the `feat/launch-ready` commits still need scanning) and the `LICENSE` (MIT, added in the launch PR). Joe makes the visibility change separately.
+- **Railway (alternative):** server build, `railway.json`; repo could stay private. Hobby plan $5/month minimum usage plus extra usage; a Free plan is also listed (checked 29 Dec 2026).
 
 ## Routine checks (once live)
 
@@ -36,6 +36,6 @@ None deployed yet. The candidate routes (see README "Launch checklist") are:
 
 ## TODO before handover
 
-- Record the chosen hosting route, domain and any accounts and secrets (where they live, not their values)
+- Record the domain and any accounts and secrets (where they live, not their values). Hosting route: GitHub Pages.
 - Define who receives alerts
 - Agree the oo bot's permissions (should mirror the approval gates above)
