@@ -9,7 +9,7 @@ interface BottomSheetProps {
 
 export function BottomSheet({
   children,
-  snapPoints = { collapsed: 120, half: '50%', expanded: '90%' },
+  snapPoints = { collapsed: 120, half: '50%', expanded: '75%' },
 }: BottomSheetProps) {
   const [height, setHeight] = useState<number | string>(snapPoints.collapsed);
   const [isDragging, setIsDragging] = useState(false);
@@ -36,7 +36,7 @@ export function BottomSheet({
 
     // Constrain height
     const windowHeight = window.innerHeight;
-    const maxHeight = windowHeight * 0.9;
+    const maxHeight = windowHeight * 0.75;
     const minHeight = snapPoints.collapsed;
 
     setHeight(Math.max(minHeight, Math.min(maxHeight, newHeight)));
@@ -80,7 +80,7 @@ export function BottomSheet({
       const newHeight = startHeight + diff;
 
       const windowHeight = window.innerHeight;
-      const maxHeight = windowHeight * 0.9;
+      const maxHeight = windowHeight * 0.75;
       const minHeight = snapPoints.collapsed;
 
       setHeight(Math.max(minHeight, Math.min(maxHeight, newHeight)));
@@ -117,6 +117,7 @@ export function BottomSheet({
     <div
       ref={sheetRef}
       className="bottom-sheet"
+      data-testid="bottom-sheet"
       style={{
         height: typeof height === 'string' ? height : `${height}px`,
       }}

@@ -126,9 +126,15 @@
   z-index: 0;
 }
 
-/* Remove default leaflet attribution (we'll add our own) */
+/* OSM attribution is also shown in the page header, because the bottom sheet
+   covers Leaflet's bottom-right attribution control on the main page. */
 .leaflet-control-attribution {
   font-size: 10px;
+}
+
+/* Keep Leaflet's top-right controls clear of the page header + location button */
+.leaflet-top.leaflet-right {
+  top: 11rem;
 }
 
 /* Bottom sheet */
@@ -147,6 +153,7 @@
 }
 
 .bottom-sheet-handle {
+  user-select: none;
   width: 40px;
   height: 4px;
   background: #d1d5db;

@@ -1,170 +1,83 @@
 /**
- * Simple in-memory cache for MVP
- * For production, replace with Redis (Upstash)
+ * Small in-memory TTL cache with in-flight request de-duplication.
+ *
+ * Used in both runtimes: per browser tab (direct mode) and per server process
+ * (proxy mode). Bounded so a long-running server cannot grow without limit.
+ * Keys may contain coordinates, so this module never logs keys.
  */
 
-interface CacheItem<T> {
-  data: T;
+interface Entry<T> {
+  value: T;
   expires: number;
 }
 
-class MemoryCache {
-  private cache = new Map<string, CacheItem<any>>();
-  private cleanupInterval: NodeJS.Timeout;
+export interface TtlCacheOptions {
+  maxEntries?: number;
+  now?: () => number;
+}
 
-  constructor() {
-    // Clean up expired items every 5 minutes
-    this.cleanupInterval = setInterval(() => {
-      this.cleanup();
-    }, 5 * 60 * 1000);
+export class TtlCache {
+  private entries = new Map<string, Entry<unknown>>();
+  private inflight = new Map<string, Promise<unknown>>();
+  private readonly maxEntries: number;
+  private readonly now: () => number;
+
+  constructor(options: TtlCacheOptions = {}) {
+    this.maxEntries = options.maxEntries ?? 500;
+    this.now = options.now ?? Date.now;
   }
 
-  /**
-   * Get item from cache
-   */
-  async get<T>(key: string): Promise<T | null> {
-    const item = this.cache.get(key);
-
-    if (!item) {
-      return null;
+  get<T>(key: string): T | undefined {
+    const entry = this.entries.get(key);
+    if (!entry) return undefined;
+    if (this.now() >= entry.expires) {
+      this.entries.delete(key);
+      return undefined;
     }
+    return entry.value as T;
+  }
 
-    // Check if expired
-    if (Date.now() > item.expires) {
-      this.cache.delete(key);
-      return null;
+  set<T>(key: string, value: T, ttlSeconds: number): void {
+    if (ttlSeconds <= 0) return;
+    this.entries.delete(key);
+    this.entries.set(key, { value, expires: this.now() + ttlSeconds * 1000 });
+    while (this.entries.size > this.maxEntries) {
+      const oldest = this.entries.keys().next().value;
+      if (oldest === undefined) break;
+      this.entries.delete(oldest);
     }
-
-    return item.data as T;
   }
 
   /**
-   * Set item in cache with TTL
+   * Return a cached value, join an identical in-flight request, or call
+   * `fetchFn` once. Failures are not cached.
    */
-  async set<T>(key: string, data: T, ttlSeconds: number): Promise<void> {
-    const expires = Date.now() + ttlSeconds * 1000;
-    this.cache.set(key, { data, expires });
-  }
+  async getOrFetch<T>(key: string, ttlSeconds: number, fetchFn: () => Promise<T>): Promise<T> {
+    const cached = this.get<T>(key);
+    if (cached !== undefined) return cached;
 
-  /**
-   * Delete item from cache
-   */
-  async delete(key: string): Promise<void> {
-    this.cache.delete(key);
-  }
+    const pending = this.inflight.get(key);
+    if (pending) return pending as Promise<T>;
 
-  /**
-   * Delete all items matching pattern
-   */
-  async deletePattern(pattern: string): Promise<void> {
-    const regex = new RegExp(pattern.replace('*', '.*'));
-    const keysToDelete: string[] = [];
-
-    for (const key of this.cache.keys()) {
-      if (regex.test(key)) {
-        keysToDelete.push(key);
+    const promise = (async () => {
+      try {
+        const value = await fetchFn();
+        this.set(key, value, ttlSeconds);
+        return value;
+      } finally {
+        this.inflight.delete(key);
       }
-    }
-
-    keysToDelete.forEach((key) => this.cache.delete(key));
+    })();
+    this.inflight.set(key, promise);
+    return promise;
   }
 
-  /**
-   * Clear all cache
-   */
-  async clear(): Promise<void> {
-    this.cache.clear();
+  clear(): void {
+    this.entries.clear();
+    this.inflight.clear();
   }
 
-  /**
-   * Get cache stats
-   */
-  getStats() {
-    return {
-      size: this.cache.size,
-      keys: Array.from(this.cache.keys()),
-    };
-  }
-
-  /**
-   * Clean up expired items
-   */
-  private cleanup() {
-    const now = Date.now();
-    const keysToDelete: string[] = [];
-
-    for (const [key, item] of this.cache.entries()) {
-      if (now > item.expires) {
-        keysToDelete.push(key);
-      }
-    }
-
-    keysToDelete.forEach((key) => this.cache.delete(key));
-
-    if (keysToDelete.length > 0) {
-      console.log(`[Cache] Cleaned up ${keysToDelete.length} expired items`);
-    }
-  }
-
-  /**
-   * Stop cleanup interval (for cleanup)
-   */
-  destroy() {
-    clearInterval(this.cleanupInterval);
+  get size(): number {
+    return this.entries.size;
   }
 }
-
-// Singleton instance
-const cache = new MemoryCache();
-
-/**
- * Get cached data or fetch fresh data
- */
-export async function getCachedOrFetch<T>(
-  key: string,
-  fetchFn: () => Promise<T>,
-  ttlSeconds: number = 3600
-): Promise<T> {
-  // Try cache first
-  const cached = await cache.get<T>(key);
-
-  if (cached !== null) {
-    console.log(`[Cache] HIT: ${key}`);
-    return cached;
-  }
-
-  console.log(`[Cache] MISS: ${key}`);
-
-  // Fetch fresh data
-  const data = await fetchFn();
-
-  // Cache it
-  await cache.set(key, data, ttlSeconds);
-
-  return data;
-}
-
-/**
- * Invalidate cache by pattern
- */
-export async function invalidateCache(pattern: string): Promise<void> {
-  await cache.deletePattern(pattern);
-  console.log(`[Cache] Invalidated: ${pattern}`);
-}
-
-/**
- * Clear all cache
- */
-export async function clearCache(): Promise<void> {
-  await cache.clear();
-  console.log('[Cache] Cleared all');
-}
-
-/**
- * Get cache stats
- */
-export function getCacheStats() {
-  return cache.getStats();
-}
-
-export default cache;

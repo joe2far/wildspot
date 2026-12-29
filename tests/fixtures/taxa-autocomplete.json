@@ -1,0 +1,39 @@
+{
+  "total_results": 2,
+  "page": 1,
+  "per_page": 10,
+  "results": [
+    {
+      "id": 42069,
+      "name": "Vulpes vulpes",
+      "preferred_common_name": "Red Fox",
+      "iconic_taxon_name": "Mammalia",
+      "rank": "species",
+      "observations_count": 123456,
+      "default_photo": {
+        "id": 601,
+        "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/601/square.jpg",
+        "square_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/601/square.jpg",
+        "medium_url": "https://inaturalist-open-data.s3.amazonaws.com/photos/601/medium.jpg",
+        "attribution": "(c) Taxon Photographer, some rights reserved (CC BY)",
+        "license_code": "cc-by"
+      }
+    },
+    {
+      "id": 42070,
+      "name": "Vulpes lagopus",
+      "preferred_common_name": "Arctic Fox",
+      "iconic_taxon_name": "Mammalia",
+      "rank": "species",
+      "observations_count": 9999,
+      "default_photo": {
+        "id": 602,
+        "url": "https://static.inaturalist.org/photos/602/square.jpg",
+        "square_url": "https://static.inaturalist.org/photos/602/square.jpg",
+        "medium_url": "https://static.inaturalist.org/photos/602/medium.jpg",
+        "attribution": "(c) Unlicensed Person, all rights reserved",
+        "license_code": null
+      }
+    }
+  ]
+}

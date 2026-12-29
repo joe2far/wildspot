@@ -1,5 +1,14 @@
 # Technical Decisions for WildSpot MVP
 
+> **Update 29 Dec 2026 (launch readiness, branch `feat/launch-ready`):** some MVP decisions below are superseded.
+> - **Hosting:** Vercel is no longer the plan. There are two build modes: a server build (Railway) and a static export (GitHub Pages). See README "Architecture".
+> - **Data access:** a shared polite client (`lib/inat/client.ts`) is used both from the browser (static) and from `/api/*` proxy routes (server).
+> - **Rate limits:** the "60 req/min" figure is replaced by iNaturalist's guidance of about 1 req/s and 10k/day, with 429 back-off.
+> - **Images:** `next/image` now runs with `unoptimized: true` (required for static export).
+> - **Licensing:** only CC0/CC content is displayed, with per-photo and per-observation attribution.
+> - **Detail page:** now `/observation/?id=` instead of `/observation/[id]`.
+> - **PWA:** there is still no service worker, so there is no offline support.
+
 ## Overview
 This document records the key technical decisions made during the development of WildSpot MVP. All decisions prioritized simplicity, performance, and rapid deployment.
 

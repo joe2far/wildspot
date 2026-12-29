@@ -1,23 +1,27 @@
-import type { Metadata, Viewport } from "next";
-import "./globals.css";
+import type { Metadata, Viewport } from 'next';
+import { withBasePath } from '@/lib/config';
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "WildSpot - Wildlife & Nature Discovery Map",
-  description: "Discover wildlife and nature around you. Explore millions of observations on an interactive map.",
-  manifest: "/manifest.json",
+  title: 'WildSpot - Wildlife & Nature Discovery Map',
+  description:
+    'Discover wildlife and nature around you. Explore openly licensed iNaturalist observations on an interactive map.',
+  // Metadata URLs are not basePath-prefixed automatically, so prefix them here.
+  manifest: withBasePath('/manifest.webmanifest'),
+  icons: {
+    icon: [{ url: withBasePath('/favicon.svg'), type: 'image/svg+xml' }],
+  },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
-    title: "WildSpot",
+    statusBarStyle: 'default',
+    title: 'WildSpot',
   },
 };
 
 export const viewport: Viewport = {
-  width: "device-width",
+  width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
-  themeColor: "#16a34a",
+  themeColor: '#16a34a',
 };
 
 export default function RootLayout({
@@ -27,10 +31,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/icon-192.png" />
-      </head>
       <body className="font-sans antialiased">{children}</body>
     </html>
   );

@@ -11,8 +11,8 @@ export function cn(...inputs: ClassValue[]) {
 /**
  * Format date relative to now (e.g., "2 days ago")
  */
-export function formatRelativeDate(date: Date): string {
-  const now = new Date();
+export function formatRelativeDate(date: Date | null, now: Date = new Date()): string {
+  if (!date) return 'Unknown date';
   const diffMs = now.getTime() - date.getTime();
   const diffSecs = Math.floor(diffMs / 1000);
   const diffMins = Math.floor(diffSecs / 60);
@@ -30,9 +30,23 @@ export function formatRelativeDate(date: Date): string {
 }
 
 /**
+ * Parse an iNaturalist date. Date-only strings ("2026-05-01") are parsed as a
+ * local calendar date so they don't shift a day in western time zones.
+ */
+export function parseObservedDate(value: string | null | undefined): Date | null {
+  if (!value) return null;
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  const date = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/**
  * Format date as string (e.g., "Dec 15, 2025")
  */
-export function formatDate(date: Date): string {
+export function formatDate(date: Date | null): string {
+  if (!date) return 'Unknown date';
   return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',

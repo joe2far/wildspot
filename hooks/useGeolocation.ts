@@ -46,9 +46,9 @@ export function useGeolocation(): UseGeolocationReturn {
         setLoading(false);
       },
       {
-        enableHighAccuracy: true,
+        enableHighAccuracy: false, // ~1 km precision is enough; queries are rounded anyway
         timeout: 10000,
-        maximumAge: 0,
+        maximumAge: 60_000,
       }
     );
   };

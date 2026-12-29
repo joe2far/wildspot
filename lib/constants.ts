@@ -133,8 +133,22 @@ export const COLOR_MAP: Record<string, string> = {
 export const DEFAULT_MAP_CENTER: [number, number] = [53.3498, -6.2603];
 export const DEFAULT_MAP_ZOOM = 12;
 
-// API configuration
-export const INATURALIST_API = 'https://api.inaturalist.org/v1';
+// iNaturalist iconic taxa accepted by the observation filters
+export const ICONIC_TAXA = [
+  'Mammalia',
+  'Aves',
+  'Reptilia',
+  'Amphibia',
+  'Actinopterygii',
+  'Insecta',
+  'Arachnida',
+  'Mollusca',
+  'Plantae',
+  'Fungi',
+] as const;
+
+// Delay before a map pan/zoom triggers a new observation query (ms)
+export const MAP_MOVE_DEBOUNCE_MS = 600;
 
 // Cache TTLs (in seconds)
 export const CACHE_TTL = {
@@ -142,6 +156,8 @@ export const CACHE_TTL = {
   OBSERVATIONS_RECENT: 1800, // 30 minutes
   SPECIES: 604800, // 7 days
   SEARCH: 3600, // 1 hour
+  /** Browser/CDN cache for proxy responses (seconds) */
+  HTTP_MAX_AGE: 300,
 } as const;
 
 // Marker cluster configuration
