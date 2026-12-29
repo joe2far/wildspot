@@ -16,10 +16,10 @@ Merging to `main` · any deployment (any push to `gh-pages`, including rollbacks
 
 ## Environments
 
-- **Production: GitHub Pages**, https://joe2far.github.io/wildspot/ (free; no custom domain live yet). Joe chose **wildspotmap.com**; the cutover is prepared but not done (see [Custom domain cutover](#custom-domain-cutover-wildspotmapcom)).
+- **Production: GitHub Pages**, https://wildspotmap.com/ since 29 Dec 2026, 21:03 Europe/Dublin. The old address https://joe2far.github.io/wildspot/ redirects there. Joe bought `wildspotmap.com` through Cloudflare Registrar ($11.17/year); it expires 29 Dec 2027 and auto-renew is on. See [Custom domain cutover](#custom-domain-cutover-wildspotmapcom).
   - First launched 29 Dec 2026, around 01:00 Europe/Dublin (= UTC in winter), with Joe's approval.
   - Source: Settings → Pages → "Deploy from a branch", branch **`gh-pages`**, path **`/` (root)**.
-  - `gh-pages` is an independent (orphan) branch that contains only the static build output of `npm run build:pages` (initial deployment: basePath `/wildspot`; prepared custom-domain build: root), including `.nojekyll` so `_next/` is served.
+  - `gh-pages` is an independent (orphan) branch that contains only the static build output of `npm run build:pages` (initial deployment: basePath `/wildspot`; since the custom-domain cutover: root), including `.nojekyll` so `_next/` is served.
   - Initial deployment commit: `e58a4ad078c63d55e74db71a6f7cb5abdfdc2807`, built from `main` `f8f9265fc62eff88ba7064dbd3ed4e0f41525814` (merge of PR #51).
   - Verified live on 29 Dec 2026: the page and all 34 published files loaded and matched the build; live iNaturalist observations and photos displayed; attribution was visible; an observation detail page worked.
   - **Merging to `main` does not redeploy.** There is no deploy workflow (CI is read-only and must stay that way). The live site changes only when someone pushes to `gh-pages` with Joe's approval.
@@ -54,7 +54,7 @@ Run from a local clone of `joe2far/wildspot`. Every step that pushes needs Joe's
    npm run build:pages          # writes out/ for the root of https://wildspotmap.com
    test "$(cat out/CNAME)" = wildspotmap.com || { echo "missing or wrong out/CNAME"; exit 1; }
    ```
-   For analytics, export `NEXT_PUBLIC_CF_BEACON_TOKEN` before building and keep using the same token on later deployments. For a legacy rollback build only, use `BASE_PATH=/wildspot npm run build:pages` and skip the `CNAME` check.
+   For analytics, pass `NEXT_PUBLIC_CF_BEACON_TOKEN` only to the build command, e.g. `NEXT_PUBLIC_CF_BEACON_TOKEN=… npm run build:pages`, and use the same token on every deployment. The unit tests expect the variable to be unset and fail if it is exported for the whole session. For a legacy rollback build only, use `BASE_PATH=/wildspot npm run build:pages` and skip the `CNAME` check.
 3. **Prepare `gh-pages` in a separate temporary worktree** and replace its contents with `out/`:
    ```bash
    git fetch origin gh-pages
@@ -107,7 +107,15 @@ Then verify as in step 5. The initial known-good deployment is `e58a4ad`.
 
 ## Custom domain cutover: wildspotmap.com
 
-**Status (29 Dec 2026): prepared, not live.** The live site is still https://joe2far.github.io/wildspot/. Check current DNS records before starting; do not assume earlier notes still apply.
+**Status: completed on 29 Dec 2026 at 21:03 Europe/Dublin, with Joe's explicit approval.** The steps below remain as a reference.
+
+- PR #52 was merged locally into `main` as `35d678e41aed87472e83090cd52759bf30bee552`.
+- Deployed `gh-pages` commit `3d2fca1170828bd3c48a409f2da351c2cabe5e65`, built from that merge, with Cloudflare Web Analytics enabled.
+- The nine Cloudflare DNS records were created before the cutover and are DNS only.
+- GitHub's certificate covers `wildspotmap.com` and `www.wildspotmap.com` (approved, expires 29 Mar 2027); Enforce HTTPS is on.
+- All 36 published files matched the build; desktop and mobile browser checks showed live observations, tiles and attribution. `www` and the old GitHub Pages URLs redirect to the new domain.
+- Immediately after deployment, the cached HTTP homepage still returned 200, while other HTTP paths redirected to HTTPS.
+- Privacy note: setting the custom domain through the API made GitHub create its own `gh-pages` commit `2ee5819` ("Create CNAME"), whose author is Joe's personal email. All commits made during the manual merge and deployment use the noreply identity. In a future domain change, pushing a build that already contains `CNAME` may avoid GitHub creating that commit.
 
 Joe buys `wildspotmap.com` himself through Cloudflare Registrar (quoted at $11.17/year on 29 Dec 2026). Then get Joe's explicit approval for the cutover: merging the custom-domain change, creating DNS records, changing GitHub Pages settings and deploying to `gh-pages`. Merging alone does not deploy.
 
@@ -118,7 +126,7 @@ Joe buys `wildspotmap.com` himself through Cloudflare Registrar (quoted at $11.1
    ```bash
    gh api -X PUT repos/joe2far/wildspot/pages -f cname=wildspotmap.com
    ```
-   Or use repository Settings → Pages → Custom domain → `wildspotmap.com` → Save. GitHub may create its own commit adding `CNAME` to `gh-pages`. Fetch the latest `gh-pages` afterwards before preparing the deployment.
+   Or use repository Settings → Pages → Custom domain → `wildspotmap.com` → Save. GitHub may create its own commit adding `CNAME` to `gh-pages`; see the privacy note above. Fetch the latest `gh-pages` afterwards before preparing the deployment.
 5. **Immediately deploy the root build** using steps 3–4 of [Redeploy procedure](#redeploy-procedure-github-pages), starting the worktree from the latest `origin/gh-pages`. Confirm the staged deployment contains `CNAME` = `wildspotmap.com`. Create the DNS records in step 6 as soon as the root build is pushed, and do not delete or replace `CNAME` in later deployments.
 6. **Create Cloudflare DNS records** for zone `wildspotmap.com`:
 
@@ -185,7 +193,7 @@ Only with Joe's approval:
 
 ### Cloudflare Web Analytics
 
-Free and cookieless; no analytics site for WildSpot had been created as of 29 Dec 2026.
+Free and cookieless; the manual JS-snippet site for WildSpot was created on 29 Dec 2026 (site tag `132cf322ea264b33aa23dc141443b563`, auto-install off) and is live in the custom-domain deployment. Get the public site token from Cloudflare → Web Analytics.
 
 1. After cutover, with Joe's approval, add `wildspotmap.com` as a manual JS-snippet site in Cloudflare → Analytics → Web Analytics.
 2. Read its public site token and set `NEXT_PUBLIC_CF_BEACON_TOKEN` for every subsequent approved Pages build. Rebuild and deploy manually. With the variable unset, the site renders no beacon. Do not reuse another site's token.
@@ -211,6 +219,6 @@ The map uses the free donated server `https://tile.openstreetmap.org/{z}/{x}/{y}
 
 ## TODO after handover
 
-- After Joe buys wildspotmap.com and approves the cutover, complete it and record the domain renewal date.
+- Optionally verify wildspotmap.com in Joe's GitHub account (GitHub recommends this to prevent domain takeover).
 - Define who receives alerts.
 - Weekly short summary to Joe via Chiefsy; otherwise stay quiet.
