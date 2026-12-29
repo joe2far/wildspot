@@ -35,19 +35,31 @@ No environment file is needed. Optional settings are documented in [.env.example
 | `npm run build` | Production **server** build (Railway / `next start`) |
 | `npm run start` | Serve the server build (respects `PORT`) |
 | `npm run build:static` | **Static export** to `out/` at the site root |
-| `npm run build:pages` | Static export to `out/` with basePath `/wildspot` (GitHub Pages project site) |
-| `npm run serve:static -- --dir out --port 4310 --base /wildspot` | Preview a static export locally |
+| `npm run build:pages` | Static export to `out/` at the site root, with `out/CNAME` (`wildspotmap.com`), for GitHub Pages on https://wildspotmap.com |
+| `BASE_PATH=/wildspot npm run build:pages` | Legacy/rollback export for https://joe2far.github.io/wildspot/ (basePath `/wildspot`, canonical URLs there, **no** `CNAME`) |
+| `npm run serve:static -- --dir out --port 4310` | Preview a static export locally (add `--base /wildspot` for the legacy build) |
 | `npm run lint` / `npm run typecheck` | ESLint / `tsc --noEmit` |
 | `npm test` | Unit tests (Vitest + Testing Library) |
 | `npm run test:e2e` | Playwright smoke tests against **both** builds (run `build` and `build:pages` first) |
+| `BASE_PATH=/wildspot E2E_MODES=static npm run test:e2e` | Smoke tests against the legacy `/wildspot` export (build it with the same `BASE_PATH` first) |
+
+### Custom domain and legacy build
+
+`public/CNAME` contains `wildspotmap.com`, so every static export copies it to `out/CNAME`; GitHub Pages reads that file from `gh-pages` as the site's custom domain. `npm run build:pages` then runs [scripts/pages-cname.mjs](scripts/pages-cname.mjs): for the default root build it checks `out/CNAME` exists; when `BASE_PATH` is set (the legacy `/wildspot` build) it **deletes** `out/CNAME`. A rollback build must not carry the CNAME, because the custom domain would then serve pages that expect `/wildspot/` URLs. Rolling back to `joe2far.github.io/wildspot/` also means removing the custom domain in the repository's Pages settings (with Joe's approval). `npm run build:static` is unchanged and keeps the harmless `out/CNAME` text file.
+
+Canonical and Open Graph URLs follow the build: `https://wildspotmap.com/` by default (all builds without `BASE_PATH`, including the server build), and `https://joe2far.github.io/wildspot/` for `BASE_PATH=/wildspot` (set in `next.config.js` via `NEXT_PUBLIC_SITE_ORIGIN`). The observation page sets no canonical/`og:url`, as its content depends on `?id=`.
+
+### Analytics (optional)
+
+Set `NEXT_PUBLIC_CF_BEACON_TOKEN` to the public site token of a free, cookieless [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/) site when building (e.g. `NEXT_PUBLIC_CF_BEACON_TOKEN=… npm run build:pages`). The root layout then includes the `https://static.cloudflareinsights.com/beacon.min.js` beacon. The token is baked into the HTML at build time; when it is unset or empty, no script is rendered. No token is committed to the repo.
 
 Playwright uses the locally installed Google Chrome (`channel: 'chrome'`), so there is no browser download. Set `PLAYWRIGHT_CHANNEL=chromium` to use Playwright's bundled Chromium (`npx playwright install chromium`), or `E2E_MODES=static` / `E2E_MODES=server` to test a single build. The tests mock iNaturalist, photos and map tiles, and abort any other external request.
 
-CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on pull requests and pushes to `main`: `npm ci`, lint, type-check, unit tests, both builds and the smoke tests. It has read-only permissions and **does not deploy**.
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs on pull requests and pushes to `main`: `npm ci`, lint, type-check, unit tests, both builds and the smoke tests, then the legacy `/wildspot` static export and its smoke tests. It has read-only permissions and **does not deploy**.
 
 ## Architecture: two build modes
 
-| | Server build (`npm run build`) | Static export (`npm run build:static` / `build:pages`) |
+| | Server build (`npm run build`) | Static export (`npm run build:static` / `build:pages`, root by default; `BASE_PATH` for a sub-path) |
 | --- | --- | --- |
 | Hosting | Railway or any Node host (documented alternative) | **GitHub Pages (live)** or any static host |
 | Browser talks to | this app's `/api/*` routes | `api.inaturalist.org` directly (it sends `Access-Control-Allow-Origin: *`) |
@@ -85,7 +97,7 @@ GitHub Pages is free for **public** repositories. Pages from a **private** repo 
 1. [x] **`joe2far/wildspot` is public.** Joe approved this on condition of (a) a full git-history secrets scan and (b) a `LICENSE` file in the launch PR. Before going public, branch history was rewritten to replace personal emails with GitHub noreply addresses; Joe accepted the known exception that the closed PR #1's retained ref `refs/pull/1/head` still reaches an old commit containing a personal email (details in [OPS.md](OPS.md#commit-identity)). Making a repo public cannot be quietly undone: forks and caches may persist.
 2. [x] **Secrets scan of the existing history:** on 29 Dec 2026, gitleaks 8.30.1 ran `gitleaks detect --log-opts=--all` on a mirror clone of `joe2far/wildspot` covering all branches and PR refs (4 commits, up to the pre-rewrite `b9c73ee`): **0 leaks**. Commit IDs from before the history rewrite no longer match current `main`.
 3. [x] **Software licence:** [MIT](LICENSE), added in the launch PR. See [License](#license).
-4. [ ] **Domain (undecided):** currently live on the free `https://joe2far.github.io/wildspot/` (`npm run build:pages`). Moving to a custom domain is still open. A custom domain at the root needs `npm run build:static` (no basePath), a `CNAME` file in `public/`, DNS records, and "Enforce HTTPS". Registering a domain would be a cost for Joe to approve.
+4. [ ] **Domain (prepared, not live):** currently live on the free `https://joe2far.github.io/wildspot/` (deployed from the old `build:pages`, which is now `BASE_PATH=/wildspot npm run build:pages`). Moving to the custom domain `wildspotmap.com` is prepared in code (`npm run build:pages` now builds for the root with `CNAME`; see [Custom domain and legacy build](#custom-domain-and-legacy-build)); the live site is unchanged until a redeploy. It still needs DNS records, the Pages custom-domain setting, and "Enforce HTTPS". Registering a domain would be a cost for Joe to approve.
 5. [x] **Pages enabled and first deployment done** (29 Dec 2026, with Joe's approval): Pages serves branch `gh-pages`, path `/`. `gh-pages` is an independent branch containing only the `out/` build output (including `.nojekyll`, so `_next/` is served). Initial deployment commit `e58a4ad`, built from `main` `f8f9265`. There is no deploy workflow; merging to `main` does not redeploy.
 6. [ ] Note the trade-off: the static site calls iNaturalist from visitors' browsers with the browser's User-Agent (see Architecture). iNaturalist recommends a custom User-Agent only where the environment allows it, which browsers don't.
 
@@ -110,7 +122,7 @@ GitHub Pages is free for **public** repositories. Pages from a **private** repo 
   - [ ] search "fox": thumbnails show credit + licence; selecting a result filters the map
   - [ ] the "Details" link opens `/observation/?id=…` with photo and observation credits (check basePath on Pages)
   - [ ] the location button centres the map (permission prompt appears; denying it is handled)
-  - [ ] DevTools → Network: only `api.inaturalist.org` (static) or `/api/*` (server), plus OSM tiles and iNaturalist photo hosts
+  - [ ] DevTools → Network: only `api.inaturalist.org` (static) or `/api/*` (server), plus OSM tiles and iNaturalist photo hosts (and `static.cloudflareinsights.com` / `cloudflareinsights.com` when analytics is enabled)
   - [ ] the manifest loads (DevTools → Application) and the icon resolves
 
 ## Project structure

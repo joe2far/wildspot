@@ -47,11 +47,18 @@ jobs:
       - name: Build (server mode)
         run: npm run build
 
-      - name: Build (static export for GitHub Pages, basePath /wildspot)
+      - name: Build (static export for GitHub Pages, site root, wildspotmap.com)
         run: npm run build:pages
 
       - name: Smoke tests (Playwright, both builds, mocked network)
         run: npm run test:e2e
+
+      # Legacy project-site layout (joe2far.github.io/wildspot), kept buildable for rollback.
+      - name: Build (legacy static export, basePath /wildspot, no CNAME)
+        run: BASE_PATH=/wildspot npm run build:pages
+
+      - name: Smoke tests (Playwright, legacy static export)
+        run: BASE_PATH=/wildspot E2E_MODES=static npm run test:e2e
 
       - name: Upload Playwright report
         if: failure()

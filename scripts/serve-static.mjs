@@ -4,6 +4,8 @@
  * Mimics GitHub Pages: serves ./out under an optional base path.
  *
  *   node scripts/serve-static.mjs [--dir out] [--port 4310] [--base /wildspot]
+ *
+ * Omit --base (and BASE_PATH) for the default root build (wildspotmap.com).
  */
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
