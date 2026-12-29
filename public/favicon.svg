@@ -1,4 +1,11 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="32" height="32" rx="6" fill="#16a34a"/>
-  <text x="16" y="24" text-anchor="middle" font-size="20" fill="white">🌿</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="192" fill="#16a34a"/>
+  <g fill="#fff" transform="translate(223.697 241.417) scale(0.56254)">
+ <path d="M235 850 C330 805 405 700 455 600 C520 470 575 405 650 350" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/>
+ <path d="M125 250 C275 265 365 375 360 560 C360 605 370 635 405 665 L375 690 C340 665 320 650 290 640 C190 610 145 525 135 400 Z"/>
+ <path d="M450 145 C510 195 520 270 515 365 C512 430 490 470 460 495 L455 545 L430 545 C430 510 425 490 415 475 C380 445 375 415 375 365 C372 255 400 190 450 145 Z"/>
+ <path d="M890 112 C885 290 775 425 600 425 L555 400 C552 245 650 135 890 112 Z"/>
+ <path d="M480 535 C570 535 590 425 735 425 C795 425 855 450 900 480 C855 545 770 595 670 592 C585 590 555 552 480 565 Z"/>
+ <path d="M420 685 C485 685 525 625 640 625 C760 625 845 680 900 738 C835 795 750 838 635 838 C530 838 480 785 465 735 L420 735 Z"/>
+ </g>
 </svg>

@@ -17,12 +17,12 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: '#16a34a',
     categories: ['education', 'lifestyle', 'navigation'],
     icons: [
-      {
-        src: withBasePath('/favicon.svg'),
-        sizes: 'any',
-        type: 'image/svg+xml',
-        purpose: 'any',
-      },
+      { src: withBasePath('/icons/icon-192.png'), sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: withBasePath('/icons/icon-512.png'), sizes: '512x512', type: 'image/png', purpose: 'any' },
+      // Full-bleed square; the leaf sits within the central safe zone, so
+      // Android can crop it to a circle or squircle without adding padding.
+      { src: withBasePath('/icons/icon-maskable-192.png'), sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+      { src: withBasePath('/icons/icon-maskable-512.png'), sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   };
 }

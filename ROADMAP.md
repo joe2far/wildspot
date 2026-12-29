@@ -43,7 +43,7 @@ _Last updated: 29 Dec 2026 by oo-wildspot · App operating officer (current mana
 
 ### M3 candidates
 
-- PNG app icons (192/512 + apple-touch-icon); currently only the SVG favicon
+- Done in code (branch `app-icon`, not deployed): PNG app icons (192/512, including full-bleed maskable icons) and a 180px apple-touch-icon; white leaf on brand green, matching favicon; previously only an emoji SVG favicon
 - Service worker for real offline support (README no longer claims offline)
 - Tile provider for production traffic (OSM tile policy)
 - Search-by-map-bounds instead of a fixed 10 km radius; pagination beyond 200 results
